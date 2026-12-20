@@ -46,6 +46,21 @@ function sectionHead(eye, title, text = "") {
 function table(headers, rows) {
   return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th class="${h.num ? "num" : ""}">${h.label}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell, i) => `<td data-label="${headers[i].label}" class="${headers[i].num ? "num" : ""}">${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+function comboChart(history) {
+  const max = Math.max(...history.map((m) => m.faturamento));
+  const marginY = (margin) => Math.max(8, Math.min(92, 100 - ((margin - 50) / 18) * 100));
+  const points = history.map((m, i) => `${((i + 0.5) / history.length) * 600},${(marginY(m.margem) / 100) * 190}`).join(" ");
+  return `<figure class="combo-chart" aria-label="Gráfico de faturamento e margem dos últimos seis meses simulados">
+    <div class="chart-plot">
+      <span class="chart-gridline" style="top:25%"></span><span class="chart-gridline" style="top:50%"></span><span class="chart-gridline" style="top:75%"></span>
+      ${history.map((m, i) => `<div class="chart-column"><span class="chart-value">${money(m.faturamento)}</span><span class="chart-bar ${i === history.length - 1 ? "current" : ""}" style="height:${Math.max(24, (m.faturamento / max) * 82)}%"></span></div>`).join("")}
+      <svg class="chart-line" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" vector-effect="non-scaling-stroke"></polyline></svg>
+      ${history.map((m, i) => `<span class="chart-dot" style="left:${((i + 0.5) / history.length) * 100}%;top:${marginY(m.margem)}%"></span>`).join("")}
+    </div>
+    <div class="chart-axis">${history.map((m) => `<span><strong>${m.mes}</strong><small>${pct(m.margem)} margem</small></span>`).join("")}</div>
+    <figcaption class="chart-legend"><span><i class="legend-bar"></i>Faturamento</span><span><i class="legend-line"></i>Margem</span></figcaption>
+  </figure>`;
+}
 function toast(message) {
   document.querySelector(".toast")?.remove();
   const el = document.createElement("div"); el.className = "toast"; el.textContent = message; document.body.appendChild(el);
@@ -476,7 +491,7 @@ function financePage() {
     <div class="grid-2" style="margin-top:18px">
       <article class="card panel">
         <div class="panel-head"><div><h3>Histórico</h3><p>Faturamento simulado mês a mês</p></div></div>
-        <div class="bar-chart">${history.map((m, i) => `<div class="bar-col"><strong>${money(m.faturamento)}</strong><div class="bar ${i === history.length - 1 ? "current" : ""}" style="height:${Math.max(34, m.faturamento / max * 165)}px"></div><span>${m.mes}<br>${pct(m.margem)} margem</span></div>`).join("")}</div>
+        ${comboChart(history)}
       </article>
       <article class="card panel">
         <div class="panel-head"><div><h3>Para onde foi o dinheiro</h3><p>Composição simulada dos custos</p></div></div>
@@ -541,7 +556,8 @@ function intelligencePage() {
     </article>
 
     <article class="card intel-block">
-      ${eyebrow("02 · Histórico")}<h3>O mês dentro da tendência</h3><p>Histórico simulado de outubro a janeiro, com leitura curta de cada período.</p>
+      ${eyebrow("02 · Histórico")}<h3>O mês dentro da tendência</h3><p>Seis meses simulados de faturamento e margem, com leitura curta de cada período.</p>
+      ${comboChart(D.analitica.historico)}
       <div style="margin-top:24px">${table([{ label: "Mês" }, { label: "Faturamento", num: true }, { label: "Resultado", num: true }, { label: "Margem", num: true }, { label: "Leitura" }], history.map((m, i) => [m.mes, money(m.faturamento), money(m.resultado), pct(m.margem), ["Base ainda pequena, margem em construção.", "Mix melhorou com kits.", "Dezembro vendeu bem, mas a sobra pesou.", "Melhor margem da série, com sexta dominante."][i]]))}</div>
     </article>
 
