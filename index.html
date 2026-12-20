@@ -1,217 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agente para Doceria Artesanal</title>
-  <meta name="description" content="Estudo de agente de encomendas e operação para doceria artesanal, com dados simulados.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agente para Doceria Artesanal · Protótipo</title>
+  <meta name="description" content="Protótipo visual de estudo de um agente de atendimento e copiloto de gestão para doceria artesanal, com dados simulados.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topo">
-    <nav class="navegacao">
-      <a class="marca" href="#" aria-label="Agente para Doceria Artesanal">
-        <span class="marca-simbolo">A</span>
-        <span>Agente para<br>Doceria Artesanal</span>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#/" aria-label="Agente para Doceria Artesanal, início">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-text"><strong>Agente para Doceria</strong><small>Artesanal · Protótipo</small></span>
       </a>
-      <div class="abas" aria-label="Áreas do sistema">
-        <button id="aba-cliente" class="aba ativa" type="button">Área da cliente</button>
-        <button id="aba-dona" class="aba" type="button">Copiloto da dona</button>
-      </div>
-    </nav>
-
-    <div class="hero">
-      <div class="hero-texto">
-        <p class="selo">Estudo com dados simulados</p>
-        <h1>Da conversa à fornada, sem perder o <em>controle</em>.</h1>
-        <p class="hero-subtitulo">Não é só um atendente de WhatsApp. É o agente que ajuda a doceria a vender, produzir e lucrar sem desperdiçar.</p>
-        <div class="hero-acoes">
-          <a class="botao-principal link-botao" href="#conversa">Testar um pedido</a>
-          <button class="botao-secundario" type="button" data-abrir-dona>Ver copiloto da dona</button>
-        </div>
-        <div class="hero-metricas">
-          <div><strong>108</strong><span>pedidos simulados aprovados</span></div>
-          <div><strong>8 de 8</strong><span>testes das regras passando</span></div>
-          <div><strong>2 áreas</strong><span>cliente e dona separadas</span></div>
-        </div>
-      </div>
-
-      <div class="hero-cartao" aria-label="Resumo visual do fluxo do agente">
-        <div class="hero-cartao-topo">
-          <span>Fluxo do agente</span>
-          <span class="status-pill">simulado</span>
-        </div>
-        <div class="mensagem cliente-msg">Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta</div>
-        <div class="mensagem agente-msg">Montei seu pedido: Kit 4 por R$ 59. Ele aguarda a aprovação da dona.</div>
-        <div class="fluxo-passos">
-          <span>Conversa</span><i></i><span>Regras</span><i></i><span>Aprovação</span><i></i><span>Produção</span>
-        </div>
-        <div class="hero-resultado">
-          <div><small>Resultado operacional simulado</small><strong>R$ 2.834,29</strong></div>
-          <div><small>Margem simulada</small><strong>64,6%</strong></div>
-        </div>
-      </div>
+      <nav class="topnav" aria-label="Navegação principal">
+        <a href="#/cliente" data-nav="cliente">Atendimento</a>
+        <a href="#/copiloto" data-nav="copiloto">Copiloto</a>
+        <span class="simulated-pill"><i></i>Dados simulados</span>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <section id="area-cliente" class="area ativa">
-      <div class="cabecalho-secao">
-        <p class="olho">Área da cliente</p>
-        <h2>Monte sua encomenda</h2>
-        <p>Fornadas de terça e sexta. A cliente escolhe os sabores, o agente calcula pelo cardápio e nada é confirmado sem a dona aprovar.</p>
-      </div>
+  <main id="app" class="container" tabindex="-1"></main>
 
-      <div id="cardapio" class="grade-produtos"></div>
-
-      <section id="conversa" class="conversa-layout">
-        <div class="conversa-texto">
-          <p class="olho">Peça conversando</p>
-          <h3>Escreva do seu jeito. O agente organiza.</h3>
-          <p>Se faltar sabor, ele pergunta. Se for alergia, ele chama a dona. Se o pedido estiver completo, ele monta o total e deixa aguardando aprovação.</p>
-          <div class="exemplos">
-            <button type="button" data-exemplo="Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta">Kit 4 com sabores</button>
-            <button type="button" data-exemplo="Quero um kit 4">Kit 4 sem sabores</button>
-            <button type="button" data-exemplo="Tenho alergia a castanhas, posso comer?">Pergunta de alergia</button>
-            <button type="button" data-exemplo="Quero 1 kit 4 com 1 intenso e 3 castanhas para sexta">Kit 4: 1 + 3</button>
-            <button type="button" data-exemplo="Quero 1 kit 4 com 4 castanhas para sexta">Kit 4: só castanhas</button>
-          </div>
-        </div>
-
-        <div class="painel conversa">
-          <div class="chat-cabecalho">
-            <span class="avatar">A</span>
-            <div><strong>Atendente da doceria</strong><small>regras ativas · aprovação da dona</small></div>
-          </div>
-          <div id="historico-chat" class="historico-chat" aria-live="polite">
-            <div class="mensagem agente-msg">Oi. Me conta o que você quer encomendar para terça ou sexta.</div>
-          </div>
-          <label for="mensagem-cliente">Sua mensagem</label>
-          <textarea id="mensagem-cliente" rows="3" placeholder="Ex.: Quero 2 brownie intenso e 1 geleia"></textarea>
-          <div class="chat-acoes"><button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button><button id="reiniciar-conversa" class="botao-secundario" type="button">Reiniciar conversa</button></div>
-        </div>
-      </section>
-
-      <section class="como-funciona">
-        <article><span>01</span><h3>Entende</h3><p>Identifica produto, quantidade e sabores escolhidos.</p></article>
-        <article><span>02</span><h3>Valida</h3><p>Confere se o Kit 4 soma quatro e se falta alguma informação.</p></article>
-        <article><span>03</span><h3>Calcula</h3><p>Usa o preço do cardápio. A IA não inventa valor.</p></article>
-        <article><span>04</span><h3>Aguarda</h3><p>O pedido só entra na produção depois da aprovação da dona.</p></article>
-      </section>
-    </section>
-
-    <section id="area-dona" class="area">
-      <div class="cabecalho-secao">
-        <p class="olho">Área privada da dona · dados simulados</p>
-        <h2>Copiloto da dona</h2>
-        <p>Pedidos pendentes, produção, estoque, compras e resultado do mês em uma visão só. Custos e margens nunca aparecem para a cliente.</p>
-      </div>
-
-      <nav class="subnav-copiloto" aria-label="Seções do copiloto">
-        <a href="#visao-geral">Visão geral</a><a href="#pedidos">Pedidos</a><a href="#inteligencia">Inteligência</a><a href="#precificacao">Precificação</a><a href="#fornecedores-secao">Fornecedores</a><a href="#clientes-plano">Clientes e plano</a><a href="#producao">Produção e compras</a>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="#/" aria-label="Agente para Doceria Artesanal, início">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-text"><strong>Agente para Doceria</strong><small>Artesanal · Protótipo</small></span>
+      </a>
+      <p>Protótipo visual de estudo. Todos os pedidos, valores, margens e clientes exibidos são simulados e não representam vendas reais.</p>
+      <span class="simulated-pill"><i></i>Dados simulados</span>
+      <nav aria-label="Links do rodapé">
+        <a href="#/cliente">Área da cliente</a>
+        <a href="#/copiloto">Copiloto da dona</a>
       </nav>
-      <div id="visao-geral"></div>
-      <div id="resumo-mes" class="grade-resumo"></div>
-
-      <div class="grade-paineis">
-        <section class="painel painel-grande">
-          <div class="painel-titulo"><div><p class="olho">Janeiro de 2027 simulado</p><h3>Faturamento por fornada</h3></div><span class="status-pill">sexta concentra 63,9%</span></div>
-          <div id="grafico-fornadas" class="grafico"></div>
-          <p class="nota">A sexta é o dia forte da simulação. O agente recomenda corte de encomendas mais cedo para proteger a capacidade.</p>
-        </section>
-
-        <section class="painel alerta-sobra">
-          <p class="olho">Decisão do mês</p>
-          <h3>A sobra ainda custa caro</h3>
-          <strong>90 brownies</strong>
-          <p>27,4% da produção simulada, custando R$ 237,15. Antes de aumentar a fornada, vale vender o excedente com reserva ou ajustar as formas por sabor.</p>
-        </section>
-      </div>
-
-      <section class="painel" id="pedidos">
-        <div class="painel-titulo"><div><p class="olho">Controle da dona</p><h3>Pedidos aguardando aprovação</h3></div></div>
-        <div id="pedidos-pendentes"></div>
-      </section>
-
-
-      <section class="painel inteligencia" id="inteligencia">
-        <div class="painel-titulo"><div><p class="olho">Inteligência do copiloto</p><h3>Meta, margem e caminho para bater</h3></div><span class="status-pill">simulação interativa</span></div>
-        <div class="calculadora">
-          <label>Meta de faturamento do mês<input id="meta-faturamento" type="number" min="0" step="100" value="6000"></label>
-          <label>Meta de margem (%)<input id="meta-margem" type="number" min="1" max="90" step="1" value="65"></label>
-          <label>Ticket médio esperado<input id="ticket-esperado" type="number" min="1" step="1" value="41"></label>
-          <label>Fornadas no mês<input id="fornadas-mes" type="number" min="1" step="1" value="8"></label>
-        </div>
-        <div id="resultado-meta" class="resultado-meta"></div>
-      </section>
-
-      <div class="grade-paineis">
-        <section class="painel painel-grande">
-          <div class="painel-titulo"><div><p class="olho">Histórico simulado</p><h3>Faturamento e resultado mês a mês</h3></div></div>
-          <div id="grafico-historico" class="grafico historico"></div>
-          <p class="nota">A leitura não é só crescer receita: margem, pedidos e resultado precisam crescer juntos.</p>
-        </section>
-        <section class="painel">
-          <div class="painel-titulo"><div><p class="olho">Fechamento do mês</p><h3>O que ganhou e o que perdeu</h3></div></div>
-          <div id="ganhos-perdas"></div>
-        </section>
-      </div>
-
-      <section class="painel" id="precificacao">
-        <div class="painel-titulo"><div><p class="olho">Precificação inteligente</p><h3>Custo, margem, lucro e preço de mercado</h3></div><span class="status-pill">mercado simulado</span></div>
-        <div class="calculadora precificacao-controles">
-          <label>Produto<select id="produto-precificacao"></select></label>
-          <label>Margem desejada (%)<input id="margem-desejada" type="range" min="30" max="85" value="65"></label>
-        </div>
-        <div id="resultado-precificacao"></div>
-      </section>
-
-      <section class="painel" id="fornecedores-secao">
-        <div class="painel-titulo"><div><p class="olho">Caçador de fornecedores</p><h3>Comprar melhor sem prender caixa</h3></div><span class="status-pill">ofertas simuladas</span></div>
-        <p class="nota">Na versão real, cada indicação traz loja, link, fonte, data da coleta, frete, quantidade mínima, validade e custo entregue por unidade. A dona aprova antes de comprar.</p>
-        <div id="fornecedores" class="grade-fornecedores"></div>
-      </section>
-
-      <div class="grade-paineis" id="clientes-plano">
-        <section class="painel">
-          <div class="painel-titulo"><div><p class="olho">Clientes</p><h3>Quem mais comprou e quem esfriou</h3></div></div>
-          <div id="clientes-top"></div>
-        </section>
-        <section class="painel">
-          <div class="painel-titulo"><div><p class="olho">Plano de ação</p><h3>Próximo mês, por impacto</h3></div></div>
-          <div id="plano-acao"></div>
-        </section>
-      </div>
-
-      <section class="ideias-malucas">
-        <article><span>Radar de margem</span><p>Avisa quando custo, desconto ou entrega tira um produto da faixa saudável.</p></article>
-        <article><span>Cliente invisível</span><p>Encontra quem pediu preço e não fechou, separando preço, prazo, região e silêncio.</p></article>
-        <article><span>Estoque que vira dinheiro</span><p>Transforma ingrediente parado em combo ou edição limitada antes de vencer.</p></article>
-        <article><span>Lucro por hora da dona</span><p>Mostra quanto cada hora gerou e qual tarefa consome tempo sem retorno.</p></article>
-      </section>
-
-      <div class="grade-paineis">
-        <section class="painel">
-          <div class="painel-titulo"><div><p class="olho">Estoque simulado</p><h3>Alertas depois da produção</h3></div></div>
-          <div id="alertas-estoque"></div>
-        </section>
-
-        <section class="painel" id="producao">
-          <div class="painel-titulo"><div><p class="olho">Próxima fornada simulada</p><h3>Produção e compras</h3></div></div>
-          <div id="producao-compras"></div>
-        </section>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <strong>Agente para Doceria Artesanal</strong>
-    <p>Projeto de estudo de Júlia Hijano. Todos os pedidos, custos, estoques e resultados exibidos são simulados.</p>
+    </div>
   </footer>
 
+  <div id="modal-root"></div>
   <script src="dados.js"></script>
   <script src="app.js"></script>
 </body>
