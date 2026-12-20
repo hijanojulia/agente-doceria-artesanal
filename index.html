@@ -5,66 +5,147 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agente para Doceria Artesanal</title>
   <meta name="description" content="Estudo de agente de encomendas e operação para doceria artesanal, com dados simulados.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topo">
-    <div>
-      <p class="selo">Estudo com dados simulados</p>
-      <h1>Agente para Doceria Artesanal</h1>
-      <p>Encomendas, produção, estoque, compras e relatório em um único fluxo.</p>
-    </div>
-    <nav class="abas" aria-label="Áreas do sistema">
-      <button id="aba-cliente" class="aba ativa" type="button">Área da cliente</button>
-      <button id="aba-dona" class="aba" type="button">Área da dona</button>
+    <nav class="navegacao">
+      <a class="marca" href="#" aria-label="Agente para Doceria Artesanal">
+        <span class="marca-simbolo">A</span>
+        <span>Agente para<br>Doceria Artesanal</span>
+      </a>
+      <div class="abas" aria-label="Áreas do sistema">
+        <button id="aba-cliente" class="aba ativa" type="button">Área da cliente</button>
+        <button id="aba-dona" class="aba" type="button">Área da dona</button>
+      </div>
     </nav>
+
+    <div class="hero">
+      <div class="hero-texto">
+        <p class="selo">Estudo com dados simulados</p>
+        <h1>Da conversa à fornada, sem perder o controle.</h1>
+        <p class="hero-subtitulo">Um agente que monta encomendas, pede os sabores que faltam, aguarda a aprovação da dona e transforma pedidos aprovados em produção, compras e decisões.</p>
+        <div class="hero-acoes">
+          <a class="botao-principal link-botao" href="#conversa">Testar um pedido</a>
+          <button class="botao-secundario" type="button" data-abrir-dona>Ver painel da dona</button>
+        </div>
+        <div class="hero-metricas">
+          <div><strong>108</strong><span>pedidos simulados aprovados</span></div>
+          <div><strong>8 de 8</strong><span>testes das regras passando</span></div>
+          <div><strong>2 áreas</strong><span>cliente e dona separadas</span></div>
+        </div>
+      </div>
+
+      <div class="hero-cartao" aria-label="Resumo visual do fluxo do agente">
+        <div class="hero-cartao-topo">
+          <span>Fluxo do agente</span>
+          <span class="status-pill">simulado</span>
+        </div>
+        <div class="mensagem cliente-msg">Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta</div>
+        <div class="mensagem agente-msg">Montei seu pedido: Kit 4 por R$ 59. Ele aguarda a aprovação da dona.</div>
+        <div class="fluxo-passos">
+          <span>Conversa</span><i></i><span>Regras</span><i></i><span>Aprovação</span><i></i><span>Produção</span>
+        </div>
+        <div class="hero-resultado">
+          <div><small>Resultado operacional simulado</small><strong>R$ 2.834,29</strong></div>
+          <div><small>Margem simulada</small><strong>64,6%</strong></div>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main>
     <section id="area-cliente" class="area ativa">
       <div class="cabecalho-secao">
+        <p class="olho">Área da cliente</p>
         <h2>Monte sua encomenda</h2>
-        <p>Fornadas de terça e sexta. O pedido só é confirmado depois da aprovação da dona.</p>
+        <p>Fornadas de terça e sexta. A cliente escolhe os sabores, o agente calcula pelo cardápio e nada é confirmado sem a dona aprovar.</p>
       </div>
 
       <div id="cardapio" class="grade-produtos"></div>
 
-      <section class="painel conversa">
-        <h3>Peça conversando</h3>
-        <p>Exemplo: “Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta”.</p>
-        <label for="mensagem-cliente">Sua mensagem</label>
-        <textarea id="mensagem-cliente" rows="4" placeholder="Escreva seu pedido aqui"></textarea>
-        <button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button>
-        <div id="resposta-agente" class="resposta" aria-live="polite"></div>
+      <section id="conversa" class="conversa-layout">
+        <div class="conversa-texto">
+          <p class="olho">Peça conversando</p>
+          <h3>Escreva do seu jeito. O agente organiza.</h3>
+          <p>Se faltar sabor, ele pergunta. Se for alergia, ele chama a dona. Se o pedido estiver completo, ele monta o total e deixa aguardando aprovação.</p>
+          <div class="exemplos">
+            <button type="button" data-exemplo="Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta">Kit 4 com sabores</button>
+            <button type="button" data-exemplo="Quero um kit 4">Kit 4 sem sabores</button>
+            <button type="button" data-exemplo="Tenho alergia a castanhas, posso comer?">Pergunta de alergia</button>
+          </div>
+        </div>
+
+        <div class="painel conversa">
+          <div class="chat-cabecalho">
+            <span class="avatar">A</span>
+            <div><strong>Atendente da doceria</strong><small>regras ativas · aprovação da dona</small></div>
+          </div>
+          <div id="historico-chat" class="historico-chat" aria-live="polite">
+            <div class="mensagem agente-msg">Oi. Me conta o que você quer encomendar para terça ou sexta.</div>
+          </div>
+          <label for="mensagem-cliente">Sua mensagem</label>
+          <textarea id="mensagem-cliente" rows="3" placeholder="Ex.: Quero 2 brownie intenso e 1 geleia"></textarea>
+          <button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button>
+        </div>
+      </section>
+
+      <section class="como-funciona">
+        <article><span>01</span><h3>Entende</h3><p>Identifica produto, quantidade e sabores escolhidos.</p></article>
+        <article><span>02</span><h3>Valida</h3><p>Confere se o Kit 4 soma quatro e se falta alguma informação.</p></article>
+        <article><span>03</span><h3>Calcula</h3><p>Usa o preço do cardápio. A IA não inventa valor.</p></article>
+        <article><span>04</span><h3>Aguarda</h3><p>O pedido só entra na produção depois da aprovação da dona.</p></article>
       </section>
     </section>
 
     <section id="area-dona" class="area">
       <div class="cabecalho-secao">
+        <p class="olho">Área privada simulada</p>
         <h2>Painel da dona</h2>
-        <p>Visão privada simulada: pedidos pendentes, produção, estoque, compras e resultado do mês.</p>
+        <p>Pedidos pendentes, produção, estoque, compras e resultado do mês em uma visão só. Custos e margens nunca aparecem para a cliente.</p>
       </div>
 
       <div id="resumo-mes" class="grade-resumo"></div>
 
+      <div class="grade-paineis">
+        <section class="painel painel-grande">
+          <div class="painel-titulo"><div><p class="olho">Janeiro de 2027 simulado</p><h3>Faturamento por fornada</h3></div><span class="status-pill">sexta concentra 63,9%</span></div>
+          <div id="grafico-fornadas" class="grafico"></div>
+          <p class="nota">A sexta é o dia forte da simulação. O agente recomenda corte de encomendas mais cedo para proteger a capacidade.</p>
+        </section>
+
+        <section class="painel alerta-sobra">
+          <p class="olho">Decisão do mês</p>
+          <h3>A sobra ainda custa caro</h3>
+          <strong>90 brownies</strong>
+          <p>27,4% da produção simulada, custando R$ 237,15. Antes de aumentar a fornada, vale vender o excedente com reserva ou ajustar as formas por sabor.</p>
+        </section>
+      </div>
+
       <section class="painel">
-        <h3>Pedidos aguardando aprovação</h3>
+        <div class="painel-titulo"><div><p class="olho">Controle da dona</p><h3>Pedidos aguardando aprovação</h3></div></div>
         <div id="pedidos-pendentes"></div>
       </section>
 
-      <section class="painel">
-        <h3>Alertas de estoque</h3>
-        <div id="alertas-estoque"></div>
-      </section>
+      <div class="grade-paineis">
+        <section class="painel">
+          <div class="painel-titulo"><div><p class="olho">Estoque simulado</p><h3>Alertas depois da produção</h3></div></div>
+          <div id="alertas-estoque"></div>
+        </section>
 
-      <section class="painel">
-        <h3>Produção e compras da próxima fornada simulada</h3>
-        <div id="producao-compras"></div>
-      </section>
+        <section class="painel">
+          <div class="painel-titulo"><div><p class="olho">Próxima fornada simulada</p><h3>Produção e compras</h3></div></div>
+          <div id="producao-compras"></div>
+        </section>
+      </div>
     </section>
   </main>
 
   <footer>
+    <strong>Agente para Doceria Artesanal</strong>
     <p>Projeto de estudo de Júlia Hijano. Todos os pedidos, custos, estoques e resultados exibidos são simulados.</p>
   </footer>
 

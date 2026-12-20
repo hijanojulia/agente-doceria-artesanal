@@ -17,10 +17,16 @@ function mostrarArea(area) {
 
 document.getElementById("aba-cliente").addEventListener("click", () => mostrarArea("cliente"));
 document.getElementById("aba-dona").addEventListener("click", () => mostrarArea("dona"));
+document.querySelector("[data-abrir-dona]").addEventListener("click", () => {
+  mostrarArea("dona");
+  document.getElementById("area-dona").scrollIntoView({ behavior: "smooth" });
+});
 
 function renderizarCardapio() {
   document.getElementById("cardapio").innerHTML = dados.cardapio.map((produto) => `
     <article class="produto">
+      <div class="produto-icone">${produto.icone}</div>
+      <span class="status-pill tag">${produto.tag}</span>
       <h3>${produto.nome}</h3>
       <p>${produto.descricao}</p>
       <p class="preco">${moeda(produto.preco_venda)}</p>
@@ -119,10 +125,23 @@ function interpretarMensagem(mensagemOriginal) {
   };
 }
 
+function adicionarMensagem(texto, tipo) {
+  const historico = document.getElementById("historico-chat");
+  const bolha = document.createElement("div");
+  bolha.className = `mensagem ${tipo}-msg`;
+  bolha.textContent = texto;
+  historico.appendChild(bolha);
+  historico.scrollTop = historico.scrollHeight;
+}
+
 function enviarPedido() {
   const campo = document.getElementById("mensagem-cliente");
-  const resultado = interpretarMensagem(campo.value);
-  document.getElementById("resposta-agente").textContent = resultado.resposta;
+  const mensagem = campo.value.trim();
+  if (!mensagem) return;
+  adicionarMensagem(mensagem, "cliente");
+  const resultado = interpretarMensagem(mensagem);
+  adicionarMensagem(resultado.resposta, "agente");
+  campo.value = "";
 
   if (resultado.acao === "aguardando_aprovacao") {
     pedidosPendentes.unshift({
@@ -139,6 +158,12 @@ function enviarPedido() {
 }
 
 document.getElementById("enviar-pedido").addEventListener("click", enviarPedido);
+document.querySelectorAll("[data-exemplo]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    document.getElementById("mensagem-cliente").value = botao.dataset.exemplo;
+    enviarPedido();
+  });
+});
 
 function renderizarResumo() {
   const r = dados.resultado_mensal;
@@ -193,13 +218,29 @@ function renderizarPedidos(ultimaAcao = "") {
   });
 }
 
-function renderizarEstoque() {
-  document.getElementById("alertas-estoque").innerHTML = dados.estoque.map((item) => `
-    <article class="alerta">
-      <div><strong>${item.nome}</strong><p>Estoque depois da produção simulada</p></div>
-      <div>${item.estoque_atual} ${item.unidade} · mínimo ${item.estoque_minimo} ${item.unidade}</div>
-    </article>
+function renderizarGrafico() {
+  const maior = Math.max(...dados.fornadas.map((fornada) => fornada.faturamento));
+  document.getElementById("grafico-fornadas").innerHTML = dados.fornadas.map((fornada) => `
+    <div class="barra-wrap" title="${fornada.data}, ${fornada.dia}: ${moeda(fornada.faturamento)}">
+      <strong>${moeda(fornada.faturamento)}</strong>
+      <div class="barra ${fornada.dia === "sexta" ? "sexta" : ""}" style="height:${Math.max(18, fornada.faturamento / maior * 170)}px"></div>
+      <span>${fornada.data}<br>${fornada.dia}</span>
+    </div>
   `).join("");
+}
+
+function renderizarEstoque() {
+  document.getElementById("alertas-estoque").innerHTML = dados.estoque.map((item) => {
+    const percentual = Math.min(100, item.estoque_atual / item.estoque_minimo * 100);
+    return `
+    <article class="alerta">
+      <div class="alerta-linha">
+        <div><strong>${item.nome}</strong><p>Depois da produção simulada</p></div>
+        <div>${item.estoque_atual} ${item.unidade}<br><small>mínimo ${item.estoque_minimo} ${item.unidade}</small></div>
+      </div>
+      <div class="medidor"><i style="width:${percentual}%"></i></div>
+    </article>`;
+  }).join("");
 }
 
 function renderizarProducaoCompras() {
@@ -207,7 +248,12 @@ function renderizarProducaoCompras() {
   document.getElementById("producao-compras").innerHTML = `
     <p><strong>Fornada simulada de ${p.data_fornada}</strong></p>
     <p>Demanda: ${p.demanda.intenso} Intenso, ${p.demanda.castanhas} Castanhas e ${p.demanda.geleia} geleias.</p>
-    <p>Plano: ${p.formas.join(" + ")}. Produção de ${p.produzido} brownies, sobra de ${p.sobra} e ${p.horas_trabalho.toFixed(2).replace(".", ",")} horas estimadas.</p>
+    <p>Plano: ${p.formas.join(" + ")}.</p>
+    <div class="producao-destaque">
+      <div><small>Produção</small><strong>${p.produzido}</strong><small>brownies</small></div>
+      <div><small>Sobra planejada</small><strong>${p.sobra}</strong><small>brownies</small></div>
+      <div><small>Tempo estimado</small><strong>${p.horas_trabalho.toFixed(2).replace(".", ",")} h</strong><small>de trabalho</small></div>
+    </div>
     <h4>Lista de compras simulada: ${moeda(p.custo_total_compra)}</h4>
     ${p.compras.map((item) => `
       <article class="compra">
@@ -220,6 +266,7 @@ function renderizarProducaoCompras() {
 
 renderizarCardapio();
 renderizarResumo();
+renderizarGrafico();
 renderizarPedidos();
 renderizarEstoque();
 renderizarProducaoCompras();
