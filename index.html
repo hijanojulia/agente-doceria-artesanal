@@ -27,7 +27,7 @@
       <div class="hero-texto">
         <p class="selo">Estudo com dados simulados</p>
         <h1>Da conversa à fornada, sem perder o controle.</h1>
-        <p class="hero-subtitulo">Um agente que monta encomendas, pede os sabores que faltam, aguarda a aprovação da dona e transforma pedidos aprovados em produção, compras e decisões.</p>
+        <p class="hero-subtitulo">Não é só um atendente de WhatsApp. É o agente que ajuda a doceria a vender, produzir e lucrar sem desperdiçar.</p>
         <div class="hero-acoes">
           <a class="botao-principal link-botao" href="#conversa">Testar um pedido</a>
           <button class="botao-secundario" type="button" data-abrir-dona>Ver painel da dona</button>
@@ -128,6 +128,63 @@
       <section class="painel">
         <div class="painel-titulo"><div><p class="olho">Controle da dona</p><h3>Pedidos aguardando aprovação</h3></div></div>
         <div id="pedidos-pendentes"></div>
+      </section>
+
+
+      <section class="painel inteligencia">
+        <div class="painel-titulo"><div><p class="olho">Inteligência do copiloto</p><h3>Meta, margem e caminho para bater</h3></div><span class="status-pill">simulação interativa</span></div>
+        <div class="calculadora">
+          <label>Meta de faturamento do mês<input id="meta-faturamento" type="number" min="0" step="100" value="6000"></label>
+          <label>Meta de margem (%)<input id="meta-margem" type="number" min="1" max="90" step="1" value="65"></label>
+          <label>Ticket médio esperado<input id="ticket-esperado" type="number" min="1" step="1" value="41"></label>
+          <label>Fornadas no mês<input id="fornadas-mes" type="number" min="1" step="1" value="8"></label>
+        </div>
+        <div id="resultado-meta" class="resultado-meta"></div>
+      </section>
+
+      <div class="grade-paineis">
+        <section class="painel painel-grande">
+          <div class="painel-titulo"><div><p class="olho">Histórico simulado</p><h3>Faturamento e resultado mês a mês</h3></div></div>
+          <div id="grafico-historico" class="grafico historico"></div>
+          <p class="nota">A leitura não é só crescer receita: margem, pedidos e resultado precisam crescer juntos.</p>
+        </section>
+        <section class="painel">
+          <div class="painel-titulo"><div><p class="olho">Fechamento do mês</p><h3>O que ganhou e o que perdeu</h3></div></div>
+          <div id="ganhos-perdas"></div>
+        </section>
+      </div>
+
+      <section class="painel">
+        <div class="painel-titulo"><div><p class="olho">Precificação inteligente</p><h3>Custo, margem, lucro e preço de mercado</h3></div><span class="status-pill">mercado simulado</span></div>
+        <div class="calculadora precificacao-controles">
+          <label>Produto<select id="produto-precificacao"></select></label>
+          <label>Margem desejada (%)<input id="margem-desejada" type="range" min="30" max="85" value="65"></label>
+        </div>
+        <div id="resultado-precificacao"></div>
+      </section>
+
+      <section class="painel">
+        <div class="painel-titulo"><div><p class="olho">Caçador de fornecedores</p><h3>Comprar melhor sem prender caixa</h3></div><span class="status-pill">ofertas simuladas</span></div>
+        <p class="nota">Na versão real, cada indicação traz loja, link, fonte, data da coleta, frete, quantidade mínima, validade e custo entregue por unidade. A dona aprova antes de comprar.</p>
+        <div id="fornecedores" class="grade-fornecedores"></div>
+      </section>
+
+      <div class="grade-paineis">
+        <section class="painel">
+          <div class="painel-titulo"><div><p class="olho">Clientes</p><h3>Quem mais comprou e quem esfriou</h3></div></div>
+          <div id="clientes-top"></div>
+        </section>
+        <section class="painel">
+          <div class="painel-titulo"><div><p class="olho">Plano de ação</p><h3>Próximo mês, por impacto</h3></div></div>
+          <div id="plano-acao"></div>
+        </section>
+      </div>
+
+      <section class="ideias-malucas">
+        <article><span>Radar de margem</span><p>Avisa quando custo, desconto ou entrega tira um produto da faixa saudável.</p></article>
+        <article><span>Cliente invisível</span><p>Encontra quem pediu preço e não fechou, separando preço, prazo, região e silêncio.</p></article>
+        <article><span>Estoque que vira dinheiro</span><p>Transforma ingrediente parado em combo ou edição limitada antes de vencer.</p></article>
+        <article><span>Lucro por hora da dona</span><p>Mostra quanto cada hora gerou e qual tarefa consome tempo sem retorno.</p></article>
       </section>
 
       <div class="grade-paineis">

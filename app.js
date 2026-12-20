@@ -270,3 +270,91 @@ renderizarGrafico();
 renderizarPedidos();
 renderizarEstoque();
 renderizarProducaoCompras();
+
+function renderizarMeta() {
+  const meta = Number(document.getElementById("meta-faturamento").value || 0);
+  const margemMeta = Number(document.getElementById("meta-margem").value || 0);
+  const ticket = Math.max(1, Number(document.getElementById("ticket-esperado").value || 1));
+  const fornadas = Math.max(1, Number(document.getElementById("fornadas-mes").value || 1));
+  const atual = dados.resultado_mensal_simulado;
+  const falta = Math.max(0, meta - atual.faturamento);
+  const pedidosFaltam = Math.ceil(falta / ticket);
+  const pedidosMeta = Math.ceil(meta / ticket);
+  const resultadoMeta = meta * margemMeta / 100;
+  const capacidadePedidos = 128;
+  const viavel = pedidosMeta <= capacidadePedidos;
+  document.getElementById("resultado-meta").innerHTML = `
+    <article class="meta-card"><small>Falta vender</small><strong>${moeda(falta)}</strong><p>${pedidosFaltam} pedidos a mais no ticket esperado.</p></article>
+    <article class="meta-card"><small>Pedidos para a meta</small><strong>${pedidosMeta}</strong><p>${Math.ceil(pedidosMeta / fornadas)} por fornada, em média.</p></article>
+    <article class="meta-card"><small>Resultado na margem-meta</small><strong>${moeda(resultadoMeta)}</strong><p>Margem desejada de ${margemMeta}% sobre a meta.</p></article>
+    <article class="meta-card"><small>Viabilidade simulada</small><strong>${viavel ? "Cabe" : "Não cabe"}</strong><p>${viavel ? "A capacidade simulada comporta a meta, protegendo a sexta com corte mais cedo." : "A meta passa da capacidade simulada. Precisa de fornada extra, ticket maior ou mix mais lucrativo."}</p></article>`;
+}
+
+function renderizarHistorico() {
+  const maior = Math.max(...dados.analitica.historico.map((m) => m.faturamento));
+  document.getElementById("grafico-historico").innerHTML = dados.analitica.historico.map((m) => `
+    <div class="barra-wrap" title="${m.mes}: ${moeda(m.faturamento)}, margem ${m.margem}%">
+      <strong>${moeda(m.faturamento)}</strong>
+      <div class="barra" style="height:${Math.max(24, m.faturamento / maior * 170)}px"></div>
+      <span>${m.mes}<br>${m.margem.toFixed(1).replace(".", ",")}% margem</span>
+    </div>`).join("");
+  document.getElementById("ganhos-perdas").innerHTML = dados.analitica.ganhos_perdas.map((item) => `
+    <div class="linha-analise"><span>${item.rotulo}</span><strong class="${item.tipo === "ganho" ? "valor-ganho" : "valor-perda"}">${item.valor > 0 ? "+" : ""}${moeda(item.valor)}</strong></div>`).join("");
+}
+
+function renderizarPrecificacao() {
+  const select = document.getElementById("produto-precificacao");
+  if (!select.options.length) {
+    select.innerHTML = dados.analitica.precificacao.map((p, i) => `<option value="${i}">${p.produto}</option>`).join("");
+  }
+  const produto = dados.analitica.precificacao[Number(select.value || 0)];
+  const margem = Number(document.getElementById("margem-desejada").value || 65);
+  const sugerido = produto.custo_total / (1 - margem / 100);
+  const margemAtual = (1 - produto.custo_total / produto.preco_atual) * 100;
+  const posicao = Math.min(100, Math.max(0, (produto.preco_atual - produto.mercado_min) / (produto.mercado_max - produto.mercado_min) * 100));
+  const leitura = produto.preco_atual < produto.mercado_min ? "abaixo da faixa simulada de mercado" : produto.preco_atual > produto.mercado_max ? "acima da faixa simulada de mercado" : "dentro da faixa simulada de mercado";
+  document.getElementById("resultado-precificacao").innerHTML = `
+    <div class="resultado-meta">
+      <article class="meta-card"><small>Custo total simulado</small><strong>${moeda(produto.custo_total)}</strong><p>Ingredientes, embalagem, perda e tempo.</p></article>
+      <article class="meta-card"><small>Preço atual</small><strong>${moeda(produto.preco_atual)}</strong><p>Margem atual de ${margemAtual.toFixed(1).replace(".", ",")}%.</p></article>
+      <article class="meta-card"><small>Preço para ${margem}% de margem</small><strong>${moeda(sugerido)}</strong><p>Lucro simulado de ${moeda(sugerido - produto.custo_total)} por unidade.</p></article>
+      <article class="meta-card"><small>Leitura de mercado</small><strong>${moeda(produto.mercado_min)} a ${moeda(produto.mercado_max)}</strong><p>O preço atual está ${leitura}.</p></article>
+    </div>
+    <div class="faixa-mercado"><i style="left:${posicao}%"></i></div>
+    <p class="nota">Faixa de mercado simulada para demonstração. Na versão real, cada preço comparável precisa de fonte e data da coleta.</p>`;
+}
+
+function renderizarFornecedores() {
+  document.getElementById("fornecedores").innerHTML = dados.analitica.fornecedores.map((f) => {
+    const entregue = f.preco_encontrado_unidade + f.frete_por_unidade;
+    return `<article class="fornecedor">
+      <span class="decisao">${f.decisao}</span>
+      <h4>${f.item}</h4>
+      <small>${f.fornecedor}</small>
+      <p><strong>${moeda(entregue)}</strong> por unidade entregue, contra ${moeda(f.preco_atual_unidade)} hoje.</p>
+      <p>Mínimo de ${f.minimo}. Estoque atual dura ${f.estoque_dura}. Economia estimada de ${moeda(f.economia_mes)}/mês.</p>
+      <p>${f.motivo}</p>
+    </article>`;
+  }).join("");
+}
+
+function renderizarClientesPlano() {
+  document.getElementById("clientes-top").innerHTML = dados.analitica.clientes.map((c) => `
+    <div class="linha-analise"><div><strong>${c.nome}</strong><p>${c.regiao} · ${c.sinal}</p></div><div><strong>${moeda(c.gasto)}</strong><p>${c.pedidos} pedidos · ticket ${moeda(c.ticket)}</p></div></div>`).join("");
+  const feitos = JSON.parse(localStorage.getItem("plano-acao-doceria") || "[]");
+  document.getElementById("plano-acao").innerHTML = dados.analitica.plano_acao.map((item, i) => `
+    <label class="plano-item"><input type="checkbox" data-plano="${i}" ${feitos.includes(i) ? "checked" : ""}><span><strong>${item.acao}</strong><p>${item.impacto} · esforço ${item.esforco.toLowerCase()} · ${item.prazo}</p></span></label>`).join("");
+  document.querySelectorAll("[data-plano]").forEach((input) => input.addEventListener("change", () => {
+    const marcados = [...document.querySelectorAll("[data-plano]:checked")].map((el) => Number(el.dataset.plano));
+    localStorage.setItem("plano-acao-doceria", JSON.stringify(marcados));
+  }));
+}
+
+["meta-faturamento", "meta-margem", "ticket-esperado", "fornadas-mes"].forEach((id) => document.getElementById(id).addEventListener("input", renderizarMeta));
+document.getElementById("produto-precificacao").addEventListener("change", renderizarPrecificacao);
+document.getElementById("margem-desejada").addEventListener("input", renderizarPrecificacao);
+renderizarMeta();
+renderizarHistorico();
+renderizarPrecificacao();
+renderizarFornecedores();
+renderizarClientesPlano();

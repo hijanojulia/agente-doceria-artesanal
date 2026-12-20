@@ -194,3 +194,29 @@ footer p { margin: 0; max-width: 620px; line-height: 1.55; }
   footer { display: block; }
   footer p { margin-top: 10px; }
 }
+
+.inteligencia { background: linear-gradient(135deg, #fffaf1, #f3e2cb); }
+.calculadora { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+.calculadora label { color: var(--muted); font-weight: 700; font-size: .9rem; }
+.calculadora input, .calculadora select { width: 100%; margin-top: 8px; border: 1px solid var(--linha); border-radius: 14px; padding: 13px; background: white; color: var(--marrom); font: inherit; }
+.resultado-meta, .grade-fornecedores, .ideias-malucas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.meta-card, .fornecedor, .ideias-malucas article { background: rgba(255,255,255,.72); border: 1px solid var(--linha); border-radius: 20px; padding: 18px; }
+.meta-card small, .fornecedor small { display: block; color: var(--muted); margin-bottom: 7px; }
+.meta-card strong { font-family: "Cormorant Garamond", serif; font-size: 2rem; line-height: 1; }
+.meta-card p, .fornecedor p, .ideias-malucas p { margin-bottom: 0; }
+.grafico.historico { grid-template-columns: repeat(6, 1fr); }
+.linha-analise { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--linha); }
+.linha-analise:first-child { border-top: 0; }
+.valor-ganho { color: var(--verde); font-weight: 700; }
+.valor-perda { color: var(--vermelho); font-weight: 700; }
+.precificacao-controles { grid-template-columns: 1fr 1fr; }
+.faixa-mercado { position: relative; height: 14px; border-radius: 999px; background: linear-gradient(90deg, #e8b18f, #c0673d, #8f4727); margin: 28px 0 12px; }
+.faixa-mercado i { position: absolute; top: -7px; width: 4px; height: 28px; border-radius: 99px; background: var(--marrom); }
+.fornecedor h4 { font-family: "Cormorant Garamond", serif; font-size: 1.45rem; margin: 8px 0; }
+.decisao { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #f0ddca; color: var(--terracota-escuro); font-weight: 700; font-size: .8rem; }
+.plano-item { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 15px 0; border-top: 1px solid var(--linha); }
+.plano-item:first-child { border-top: 0; }
+.plano-item input { width: 20px; height: 20px; accent-color: var(--terracota); }
+.ideias-malucas { margin: 18px 0; }
+.ideias-malucas span { color: var(--terracota-escuro); font-family: "Cormorant Garamond", serif; font-size: 1.45rem; font-weight: 700; }
+@media (max-width: 760px) { .calculadora, .precificacao-controles { grid-template-columns: 1fr; } }
