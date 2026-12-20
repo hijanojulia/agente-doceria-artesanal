@@ -53,11 +53,11 @@ function comboChart(history) {
   return `<figure class="combo-chart" aria-label="Gráfico de faturamento e margem dos últimos seis meses simulados">
     <div class="chart-plot">
       <span class="chart-gridline" style="top:25%"></span><span class="chart-gridline" style="top:50%"></span><span class="chart-gridline" style="top:75%"></span>
-      ${history.map((m, i) => `<div class="chart-column"><span class="chart-value">${money(m.faturamento)}</span><span class="chart-bar ${i === history.length - 1 ? "current" : ""}" style="height:${Math.max(24, (m.faturamento / max) * 82)}%"></span></div>`).join("")}
+      ${history.map((m, i) => `<div class="chart-column"><span class="chart-value"><span>R$</span> <span>${money(m.faturamento).replace(/^R\$\s*/, "")}</span></span><span class="chart-bar ${i === history.length - 1 ? "current" : ""}" style="height:${Math.max(24, (m.faturamento / max) * 82)}%"></span></div>`).join("")}
       <svg class="chart-line" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" vector-effect="non-scaling-stroke"></polyline></svg>
       ${history.map((m, i) => `<span class="chart-dot" style="left:${((i + 0.5) / history.length) * 100}%;top:${marginY(m.margem)}%"></span>`).join("")}
     </div>
-    <div class="chart-axis">${history.map((m) => `<span><strong>${m.mes}</strong><small>${pct(m.margem)} margem</small></span>`).join("")}</div>
+    <div class="chart-axis">${history.map((m) => `<span><strong>${m.mes}</strong><small><span>${pct(m.margem)}</span> <span>margem</span></small></span>`).join("")}</div>
     <figcaption class="chart-legend"><span><i class="legend-bar"></i>Faturamento</span><span><i class="legend-line"></i>Margem</span></figcaption>
   </figure>`;
 }
