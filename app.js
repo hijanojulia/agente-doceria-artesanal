@@ -3,7 +3,7 @@
 const D = window.DADOS_SIMULADOS;
 const app = document.getElementById("app");
 const modalRoot = document.getElementById("modal-root");
-const money = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const money = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/R\$\s*/, "R$ ");
 const pct = (v, d = 1) => `${Number(v).toFixed(d).replace(".", ",")}%`;
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
