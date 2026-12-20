@@ -19,18 +19,18 @@
       </a>
       <div class="abas" aria-label="Áreas do sistema">
         <button id="aba-cliente" class="aba ativa" type="button">Área da cliente</button>
-        <button id="aba-dona" class="aba" type="button">Área da dona</button>
+        <button id="aba-dona" class="aba" type="button">Copiloto da dona</button>
       </div>
     </nav>
 
     <div class="hero">
       <div class="hero-texto">
         <p class="selo">Estudo com dados simulados</p>
-        <h1>Da conversa à fornada, sem perder o controle.</h1>
+        <h1>Da conversa à fornada, sem perder o <em>controle</em>.</h1>
         <p class="hero-subtitulo">Não é só um atendente de WhatsApp. É o agente que ajuda a doceria a vender, produzir e lucrar sem desperdiçar.</p>
         <div class="hero-acoes">
           <a class="botao-principal link-botao" href="#conversa">Testar um pedido</a>
-          <button class="botao-secundario" type="button" data-abrir-dona>Ver painel da dona</button>
+          <button class="botao-secundario" type="button" data-abrir-dona>Ver copiloto da dona</button>
         </div>
         <div class="hero-metricas">
           <div><strong>108</strong><span>pedidos simulados aprovados</span></div>
@@ -76,6 +76,8 @@
             <button type="button" data-exemplo="Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta">Kit 4 com sabores</button>
             <button type="button" data-exemplo="Quero um kit 4">Kit 4 sem sabores</button>
             <button type="button" data-exemplo="Tenho alergia a castanhas, posso comer?">Pergunta de alergia</button>
+            <button type="button" data-exemplo="Quero 1 kit 4 com 1 intenso e 3 castanhas para sexta">Kit 4: 1 + 3</button>
+            <button type="button" data-exemplo="Quero 1 kit 4 com 4 castanhas para sexta">Kit 4: só castanhas</button>
           </div>
         </div>
 
@@ -89,7 +91,7 @@
           </div>
           <label for="mensagem-cliente">Sua mensagem</label>
           <textarea id="mensagem-cliente" rows="3" placeholder="Ex.: Quero 2 brownie intenso e 1 geleia"></textarea>
-          <button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button>
+          <div class="chat-acoes"><button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button><button id="reiniciar-conversa" class="botao-secundario" type="button">Reiniciar conversa</button></div>
         </div>
       </section>
 
@@ -103,11 +105,15 @@
 
     <section id="area-dona" class="area">
       <div class="cabecalho-secao">
-        <p class="olho">Área privada simulada</p>
-        <h2>Painel da dona</h2>
+        <p class="olho">Área privada da dona · dados simulados</p>
+        <h2>Copiloto da dona</h2>
         <p>Pedidos pendentes, produção, estoque, compras e resultado do mês em uma visão só. Custos e margens nunca aparecem para a cliente.</p>
       </div>
 
+      <nav class="subnav-copiloto" aria-label="Seções do copiloto">
+        <a href="#visao-geral">Visão geral</a><a href="#pedidos">Pedidos</a><a href="#inteligencia">Inteligência</a><a href="#precificacao">Precificação</a><a href="#fornecedores-secao">Fornecedores</a><a href="#clientes-plano">Clientes e plano</a><a href="#producao">Produção e compras</a>
+      </nav>
+      <div id="visao-geral"></div>
       <div id="resumo-mes" class="grade-resumo"></div>
 
       <div class="grade-paineis">
@@ -125,13 +131,13 @@
         </section>
       </div>
 
-      <section class="painel">
+      <section class="painel" id="pedidos">
         <div class="painel-titulo"><div><p class="olho">Controle da dona</p><h3>Pedidos aguardando aprovação</h3></div></div>
         <div id="pedidos-pendentes"></div>
       </section>
 
 
-      <section class="painel inteligencia">
+      <section class="painel inteligencia" id="inteligencia">
         <div class="painel-titulo"><div><p class="olho">Inteligência do copiloto</p><h3>Meta, margem e caminho para bater</h3></div><span class="status-pill">simulação interativa</span></div>
         <div class="calculadora">
           <label>Meta de faturamento do mês<input id="meta-faturamento" type="number" min="0" step="100" value="6000"></label>
@@ -154,7 +160,7 @@
         </section>
       </div>
 
-      <section class="painel">
+      <section class="painel" id="precificacao">
         <div class="painel-titulo"><div><p class="olho">Precificação inteligente</p><h3>Custo, margem, lucro e preço de mercado</h3></div><span class="status-pill">mercado simulado</span></div>
         <div class="calculadora precificacao-controles">
           <label>Produto<select id="produto-precificacao"></select></label>
@@ -163,13 +169,13 @@
         <div id="resultado-precificacao"></div>
       </section>
 
-      <section class="painel">
+      <section class="painel" id="fornecedores-secao">
         <div class="painel-titulo"><div><p class="olho">Caçador de fornecedores</p><h3>Comprar melhor sem prender caixa</h3></div><span class="status-pill">ofertas simuladas</span></div>
         <p class="nota">Na versão real, cada indicação traz loja, link, fonte, data da coleta, frete, quantidade mínima, validade e custo entregue por unidade. A dona aprova antes de comprar.</p>
         <div id="fornecedores" class="grade-fornecedores"></div>
       </section>
 
-      <div class="grade-paineis">
+      <div class="grade-paineis" id="clientes-plano">
         <section class="painel">
           <div class="painel-titulo"><div><p class="olho">Clientes</p><h3>Quem mais comprou e quem esfriou</h3></div></div>
           <div id="clientes-top"></div>
@@ -193,7 +199,7 @@
           <div id="alertas-estoque"></div>
         </section>
 
-        <section class="painel">
+        <section class="painel" id="producao">
           <div class="painel-titulo"><div><p class="olho">Próxima fornada simulada</p><h3>Produção e compras</h3></div></div>
           <div id="producao-compras"></div>
         </section>

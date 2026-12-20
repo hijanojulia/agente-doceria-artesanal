@@ -158,6 +158,10 @@ function enviarPedido() {
 }
 
 document.getElementById("enviar-pedido").addEventListener("click", enviarPedido);
+document.getElementById("reiniciar-conversa").addEventListener("click", () => {
+  document.getElementById("historico-chat").innerHTML = '<div class="mensagem agente-msg">Oi. Me conta o que você quer encomendar para terça ou sexta.</div>';
+  document.getElementById("mensagem-cliente").value = "";
+});
 document.querySelectorAll("[data-exemplo]").forEach((botao) => {
   botao.addEventListener("click", () => {
     document.getElementById("mensagem-cliente").value = botao.dataset.exemplo;
@@ -170,6 +174,7 @@ function renderizarResumo() {
   const cards = [
     ["Faturamento simulado", moeda(r.faturamento), `${r.pedidos_aprovados} pedidos aprovados em ${r.periodo}`],
     ["Resultado operacional simulado", moeda(r.resultado_operacional), `Margem simulada de ${(r.margem_operacional * 100).toFixed(1).replace(".", ",")}%`],
+    ["Ticket médio simulado", moeda(r.ticket_medio), "Faturamento dividido pelos pedidos aprovados"],
     ["Tempo de produção simulado", `${r.horas_trabalho.toFixed(2).replace(".", ",")} h`, `Tempo valorizado em ${moeda(r.custo_trabalho)}`],
     ["Sobra simulada", `${r.sobra} brownies`, `${(r.percentual_sobra * 100).toFixed(1).replace(".", ",")}% da produção, custando ${moeda(r.custo_sobra)}`]
   ];
@@ -276,7 +281,7 @@ function renderizarMeta() {
   const margemMeta = Number(document.getElementById("meta-margem").value || 0);
   const ticket = Math.max(1, Number(document.getElementById("ticket-esperado").value || 1));
   const fornadas = Math.max(1, Number(document.getElementById("fornadas-mes").value || 1));
-  const atual = dados.resultado_mensal_simulado;
+  const atual = dados.resultado_mensal;
   const falta = Math.max(0, meta - atual.faturamento);
   const pedidosFaltam = Math.ceil(falta / ticket);
   const pedidosMeta = Math.ceil(meta / ticket);

@@ -220,3 +220,20 @@ footer p { margin: 0; max-width: 620px; line-height: 1.55; }
 .ideias-malucas { margin: 18px 0; }
 .ideias-malucas span { color: var(--terracota-escuro); font-family: "Cormorant Garamond", serif; font-size: 1.45rem; font-weight: 700; }
 @media (max-width: 760px) { .calculadora, .precificacao-controles { grid-template-columns: 1fr; } }
+
+:root { --salvia: #7d9275; }
+.hero h1 em, .cabecalho-secao h2 em { color: var(--terracota); font-style: italic; }
+.status-pill { background: #e4eadc; color: #40563c; }
+.subnav-copiloto { position: sticky; top: 14px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px; margin: 34px 0 8px; background: rgba(255,250,241,.88); border: 1px solid var(--linha); border-radius: 999px; box-shadow: 0 14px 34px rgba(84,52,34,.10); backdrop-filter: blur(12px); scrollbar-width: none; }
+.subnav-copiloto a { flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; text-decoration: none; color: var(--terracota-escuro); font-weight: 700; font-size: .9rem; }
+.subnav-copiloto a:hover { background: #f0ddca; }
+.chat-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 22px 22px; }
+.chat-acoes .botao-principal { margin: 0; }
+.painel, .produto, .resumo { overflow-wrap: anywhere; }
+.grade-paineis, .grade-produtos, .grade-resumo { min-width: 0; }
+.linha-analise > div { min-width: 0; }
+@media (max-width: 680px) {
+  .subnav-copiloto { border-radius: 24px; }
+  .grafico { overflow-x: auto; grid-template-columns: repeat(8, minmax(58px, 1fr)); }
+  .grafico.historico { grid-template-columns: repeat(6, minmax(64px, 1fr)); }
+}
