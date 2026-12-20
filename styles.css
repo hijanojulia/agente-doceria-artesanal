@@ -750,3 +750,34 @@ body.is-copilot .topnav a[data-nav]{display:none}
   .finance-margin{font-size:.66rem}
   .area-map{min-height:300px}
 }
+
+/* Topbar do Copiloto: contenção em tablet/móvel, sem alterar o desktop */
+@media(max-width:900px){
+  .topbar-inner{gap:12px;min-width:0}
+  .brand{gap:9px;min-width:0;flex:0 1 auto}
+  .brand-mark{width:37px;height:37px;border-radius:10px;flex:0 0 auto}
+  .brand-text{min-width:0}
+  .brand-text strong{font-size:1.04rem;white-space:nowrap}
+  .brand-text small{font-size:.52rem;letter-spacing:.16em;white-space:nowrap}
+  .copilot-top-pill{margin-left:2px;padding:7px 10px;font-size:.56rem;letter-spacing:.13em;white-space:nowrap;flex:0 0 auto}
+  .topnav{gap:10px;font-size:.88rem;min-width:0;flex:0 0 auto}
+  .topnav .simulated-pill{padding:6px 10px;font-size:.56rem;letter-spacing:.13em;flex:0 0 auto}
+  .client-top-link{padding:8px 11px;white-space:nowrap;flex:0 0 auto}
+  .copilot-top-pill[hidden],.client-top-link[hidden]{display:none!important}
+}
+@media(max-width:720px){
+  body.is-copilot .topbar-inner{flex-wrap:wrap;gap:8px 10px;min-height:0;padding-block:10px}
+  body.is-copilot .brand{order:1}
+  body.is-copilot .copilot-top-pill{order:2;display:inline-flex;align-items:center;margin-left:auto}
+  body.is-copilot .topnav{order:3;width:100%;margin-left:0;justify-content:flex-end}
+  body.is-copilot .topnav .simulated-pill{display:inline-flex}
+  body.is-copilot .copilot-top-pill[hidden],body.is-copilot .client-top-link[hidden]{display:none!important}
+}
+@media(max-width:430px){
+  body.is-copilot .copilot-top-pill{display:none}
+  body.is-copilot .brand-mark{width:34px;height:34px}
+  body.is-copilot .brand-text strong{font-size:.98rem}
+  body.is-copilot .client-top-link{padding:7px 10px;font-size:.82rem}
+  body.is-copilot .topnav{gap:8px}
+  body.is-copilot .topnav .simulated-pill{padding:6px 8px;font-size:.52rem;letter-spacing:.11em}
+}
