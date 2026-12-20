@@ -8,36 +8,40 @@ const pct = (v, d = 1) => `${Number(v).toFixed(d).replace(".", ",")}%`;
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const products = [
-  { name: "Brownie Intenso", desc: "Chocolate intenso, sem adição de açúcar.", price: 15, cost: 5.42, margin: 63.9, weight: "65 g", validity: "5 dias", status: "Ativo" },
-  { name: "Brownie com Castanhas", desc: "Brownie sem adição de açúcar com castanhas crocantes.", price: 18, cost: 6.18, margin: 65.7, weight: "70 g", validity: "5 dias", status: "Ativo" },
-  { name: "Geleia caseira sem açúcar 150 ml", desc: "Geleia artesanal para acompanhar o brownie ou o café.", price: 28, cost: 11.15, margin: 60.2, weight: "150 ml", validity: "30 dias", status: "Ativo" },
-  { name: "Degustação 1+1", desc: "Um Intenso e um Castanhas para conhecer os dois sabores.", price: 29, cost: 10.85, margin: 62.6, weight: "135 g", validity: "5 dias", status: "Ativo" },
-  { name: "Kit café", desc: "Brownie no sabor escolhido com geleia caseira.", price: 39, cost: 15.85, margin: 59.4, weight: "215 g", validity: "5 dias", status: "Ativo" },
-  { name: "Kit 4 brownies", desc: "Quatro brownies, você escolhe a divisão dos sabores.", price: 59, cost: 21.40, margin: 63.7, weight: "270 g", validity: "5 dias", status: "Ativo" }
+  { name: "Brownie Intenso", desc: "Chocolate intenso, sem adição de açúcar.", price: 15, cost: 3.45, margin: 77.0, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "65 g", validity: "5 dias", status: "Ativo" },
+  { name: "Brownie com Castanhas", desc: "Brownie sem adição de açúcar com castanhas crocantes.", price: 18, cost: 4.09, margin: 77.3, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "70 g", validity: "5 dias", status: "Ativo" },
+  { name: "Geleia caseira sem açúcar 150 ml", desc: "Geleia artesanal para acompanhar o brownie ou o café.", price: 28, cost: 7.20, margin: 74.3, category: "Acompanhamentos", meta: "mín. 1 · antecedência 2 dias · limite 12/fornada", weight: "150 ml", validity: "30 dias", status: "Ativo" },
+  { name: "Degustação 1+1", desc: "Um Intenso e um Castanhas para conhecer os dois sabores.", price: 29, cost: 6.90, margin: 76.2, category: "Degustação", meta: "mín. 1 · antecedência 2 dias · limite 20/fornada", weight: "135 g", validity: "5 dias", status: "Ativo" },
+  { name: "Kit café", desc: "Brownie no sabor escolhido com geleia caseira.", price: 39, cost: 11.86, margin: 69.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 18/fornada", weight: "215 g", validity: "5 dias", status: "Ativo" },
+  { name: "Kit 4 brownies", desc: "Quatro brownies, você escolhe a divisão dos sabores.", price: 59, cost: 13.81, margin: 76.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 24/fornada", weight: "270 g", validity: "5 dias", status: "Ativo" }
 ];
 
 const state = {
   cadastroTab: "produtos",
   chat: [],
   orders: [
-    { id: "SIM-1042", customer: "Cliente simulada 014", items: "1 Kit 4 · 3 Intenso + 1 Castanhas", batch: "Sexta, 29/01", delivery: "Retirada no ateliê", total: 59, cost: 21.40, margin: 63.7, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
-    { id: "SIM-1043", customer: "Cliente simulada 032", items: "1 Brownie com Castanhas", batch: "Sexta, 29/01", delivery: "Entrega · Centro", total: 23, cost: 8.10, margin: 64.8, status: "aguardando", note: "Taxa de entrega simulada de R$ 5,00 incluída no total." },
-    { id: "SIM-1038", customer: "Cliente simulada 027", items: "2 Kit 4 · 4 Intenso + 4 Castanhas", batch: "Sexta, 29/01", delivery: "Entrega · Jardim Europa", total: 126, cost: 49.80, margin: 60.5, status: "aprovado", note: "Cliente recorrente." },
-    { id: "SIM-1035", customer: "Cliente simulada 003", items: "1 Kit café Castanhas + 1 Geleia 150 ml", batch: "Sexta, 29/01", delivery: "Retirada no ateliê", total: 67, cost: 27.00, margin: 59.7, status: "producao", note: "Separar pote e etiqueta." },
-    { id: "SIM-1029", customer: "Cliente simulada 041", items: "1 Degustação 1+1", batch: "Terça, 26/01", delivery: "Entrega · Parque Novo Mundo", total: 37, cost: 16.85, margin: 54.5, status: "pronto", note: "Pronto para a rota agrupada." },
-    { id: "SIM-1024", customer: "Cliente simulada 018", items: "1 Kit 4 · 2 Intenso + 2 Castanhas", batch: "Terça, 26/01", delivery: "Retirada no ateliê", total: 59, cost: 21.40, margin: 63.7, status: "entregue", note: "Entregue e avaliado na simulação." },
-    { id: "SIM-1019", customer: "Cliente simulada 009", items: "1 Kit café Intenso", batch: "Terça, 26/01", delivery: "Fora da área", total: 39, cost: 15.85, margin: 59.4, status: "recusado", note: "Fora da área atendida; agente chamou a dona." }
+    { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
+    { id: "#1041", customer: "Elisa Martins", items: "1× Kit 4 brownies (2 Intenso + 2 Castanhas)", batch: "Sexta, 29/01/2027", delivery: "Retirada · Ateliê", date: "20/01 às 08:02", total: 59, cost: 13.81, margin: 76.6, status: "aguardando", note: "Cliente fiel; aguardando aprovação." },
+    { id: "#1040", customer: "Camila Ferreira", items: "1× Kit café (Castanhas)", batch: "Sexta, 29/01/2027", delivery: "Entrega · Centro", date: "19/01 às 18:40", total: 44, cost: 14.86, margin: 66.2, status: "aguardando", note: "Taxa de entrega simulada incluída." },
+    { id: "#1039", customer: "Gabriela Nunes", items: "2× Brownie Intenso", batch: "Sexta, 29/01/2027", delivery: "Retirada · Ateliê", date: "19/01 às 16:12", total: 30, cost: 6.90, margin: 77.0, status: "aprovado", note: "Aprovado pela dona." },
+    { id: "#1038", customer: "Mariana Lopes", items: "1× Degustação 1+1", batch: "Sexta, 29/01/2027", delivery: "Entrega · Boa Vista", date: "19/01 às 11:05", total: 37, cost: 12.90, margin: 65.1, status: "aprovado", note: "Rota Boa Vista." },
+    { id: "#1037", customer: "Beatriz Almeida", items: "1× Kit 4 brownies (4 Intenso)", batch: "Terça, 26/01/2027", delivery: "Retirada · Ateliê", date: "18/01 às 20:31", total: 59, cost: 13.81, margin: 76.6, status: "producao", note: "Em produção." },
+    { id: "#1036", customer: "Fernanda Costa", items: "1× Geleia caseira 150 ml", batch: "Terça, 26/01/2027", delivery: "Entrega · Centro", date: "18/01 às 15:44", total: 33, cost: 10.20, margin: 69.1, status: "producao", note: "Separar pote e etiqueta." },
+    { id: "#1035", customer: "Juliana Ribeiro", items: "1× Brownie com Castanhas", batch: "Terça, 26/01/2027", delivery: "Retirada · Ateliê", date: "18/01 às 10:18", total: 18, cost: 4.09, margin: 77.3, status: "pronto", note: "Pronto para retirada." },
+    { id: "#1034", customer: "Patrícia Gomes", items: "1× Kit café (Intenso)", batch: "Sexta, 22/01/2027", delivery: "Entrega · Vila Nova", date: "17/01 às 19:02", total: 47, cost: 16.86, margin: 64.1, status: "entregue", note: "Entregue na rota agrupada." },
+    { id: "#1033", customer: "Renata Silva", items: "1× Degustação 1+1", batch: "Sexta, 22/01/2027", delivery: "Retirada · Ateliê", date: "17/01 às 12:26", total: 29, cost: 6.90, margin: 76.2, status: "entregue", note: "Entregue e avaliado na simulação." },
+    { id: "#1032", customer: "Larissa Mendes", items: "1× Kit café (Intenso)", batch: "Terça, 26/01/2027", delivery: "Fora da área", date: "16/01 às 09:37", total: 39, cost: 11.86, margin: 69.6, status: "recusado", note: "Fora da área atendida; agente chamou a dona." }
   ]
 };
 
 const sideItems = [
-  ["visao-geral", "Visão geral", "⌂"], ["pedidos", "Pedidos", "▤"], ["cadastros", "Cadastros", "▦"],
-  ["producao", "Produção e compras", "◉"], ["clientes", "Clientes", "♡"], ["entregas", "Entregas e região", "◎"],
-  ["financeiro", "Financeiro", "↗"], ["oportunidades", "Oportunidades", "✦"], ["inteligencia", "Inteligência", "◇"]
+  ["visao-geral", "Visão geral", "▦"], ["pedidos", "Pedidos", "▤"], ["cadastros", "Cadastros", "▥"],
+  ["producao", "Produção e compras", "♨"], ["clientes", "Clientes", "♡"], ["entregas", "Entregas e região", "◎"],
+  ["financeiro", "Financeiro", "↗"], ["oportunidades", "Oportunidades", "✦"], ["inteligencia", "Inteligência", "◉"]
 ];
 
 const eyebrow = (text, dot = true) => `<span class="eyebrow ${dot ? "" : "no-dot"}">${text}</span>`;
-const metric = (label, value, detail) => `<article class="card metric"><span class="metric-label">${label}</span><strong>${value}</strong><p>${detail}</p></article>`;
+const metric = (label, value, detail, tone = "") => `<article class="card metric ${tone}"><span class="metric-label">${label}</span><strong>${value}</strong><p>${detail}</p></article>`;
 const status = (text, tone = "gray") => `<span class="status ${tone}">${text}</span>`;
 const checkList = (items) => `<ul class="check-list">${items.map((i) => `<li><span class="check">✓</span><span>${i}</span></li>`).join("")}</ul>`;
 function sectionHead(eye, title, text = "") {
@@ -91,24 +95,24 @@ function homePage() {
   </section>
   <section class="section">
     ${sectionHead("Janeiro de 2027", "Um mês inteiro da doceria, em números")}
-    <div class="metrics">
-      ${metric("Pedidos aprovados", r.pedidos_aprovados, "9 fornadas simuladas")}
-      ${metric("Faturamento", money(r.faturamento), "Terça e sexta")}
-      ${metric("Resultado operacional", money(r.resultado_operacional), "Após todos os custos")}
-      ${metric("Margem", pct(r.margem_operacional * 100), "Líquida no mês")}
+    <div class="home-metrics">
+      ${metric("Pedidos aprovados", r.pedidos_aprovados, "9 fornadas")}
+      ${metric("Faturamento", "R$ 4.390", "terça e sexta")}
+      ${metric("Resultado operacional", money(r.resultado_operacional), "após todos os custos")}
+      ${metric("Margem", pct(r.margem_operacional * 100), "líquida no mês")}
     </div>
     <p class="note">Valores simulados para estudo do produto. Nenhuma venda real foi realizada.</p>
   </section>
   <section class="section">
     ${sectionHead("Duas frentes, uma base", "O mesmo dado atende a cliente e orienta a dona")}
     <div class="two-col">
-      <article class="card front-card">${eyebrow("Atendimento")}<h3>Agente de atendimento</h3>${checkList(["Entende pedidos em linguagem natural, do jeito que a cliente escreve.", "Aplica as regras da doceria e pergunta só o que falta.", "Calcula o total pelo cardápio, sem inventar preço.", "Escala alergia, reclamação e entrega fora da área para a dona."])}<a class="btn btn-primary" href="#/cliente">Testar atendimento</a></article>
-      <article class="card front-card">${eyebrow("Gestão")}<h3>Copiloto da dona</h3>${checkList(["Mostra faturamento, margem e lucro por fornada.", "Planeja produção, sobra, estoque e lista de compras.", "Analisa clientes, regiões e capacidade de entrega.", "Aponta oportunidades com evidência e impacto estimado."])}<a class="btn btn-secondary" href="#/copiloto">Ver copiloto</a></article>
+      <article class="card front-card"><span class="front-icon">◯</span><h3>Agente de atendimento</h3><p class="front-desc">Conversa com as clientes e conduz o pedido do jeito que a dona faria.</p><ul class="dot-list"><li>Entende o pedido em linguagem natural</li><li>Aplica regras de negócio e pergunta o que falta</li><li>Calcula o total pelo cardápio cadastrado</li><li>Escala para a dona: alergia, reclamação, entrega fora da área</li></ul><a class="text-link" href="#/cliente">Testar atendimento <span>→</span></a></article>
+      <article class="card front-card"><span class="front-icon">♨</span><h3>Copiloto da dona</h3><p class="front-desc">Transforma a operação em decisão: o que produzir, comprar e cobrar.</p><ul class="dot-list"><li>Faturamento, margem e lucro por fornada</li><li>Produção, sobra e lista de compras calculada</li><li>Clientes, regiões e capacidade real</li><li>Oportunidades com evidência e impacto estimado</li></ul><a class="text-link" href="#/copiloto">Ver copiloto <span>→</span></a></article>
     </div>
   </section>
   <section class="section">
     ${sectionHead("Como funciona", "Seis passos, do “oi” ao aprendizado")}
-    <div class="steps">${[["01", "Conversa", "A cliente pede pelo WhatsApp em linguagem natural."], ["02", "Regras", "O agente valida sabores, fornada, área e informações que faltam."], ["03", "Aprovação", "A dona aprova antes de qualquer confirmação."], ["04", "Produção", "Demanda aprovada vira forma, lote, tempo e lista de compras."], ["05", "Entrega", "Retirada ou rota agrupada, sem prometer fora da área."], ["06", "Aprendizado", "O mês fecha com margem, sobra, clientes e plano de ação."]].map(([n, t, d]) => `<article class="card step"><span class="step-num">${n}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
+    <div class="steps">${[["01", "◯", "Conversa", "A cliente escreve como fala."], ["02", "▥", "Regras", "Cardápio, capacidade e área decidem."], ["03", "▤", "Aprovação", "A dona confirma antes de fechar."], ["04", "♨", "Produção", "Demanda vira forma, compra e tempo."], ["05", "▰", "Entrega", "Rotas agrupadas por região."], ["06", "▣", "Aprendizado", "Sobra e margem voltam para a decisão."]].map(([n, icon, t, d]) => `<article class="card step"><div class="step-top"><span class="step-icon">${icon}</span><span class="step-num">${n}</span></div><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
   </section>
   <section class="section feature-band">
     ${eyebrow("Dados simulados")}
@@ -216,23 +220,17 @@ function bindClient() {
 }
 
 function copilotShell(active, eye, title, intro, content) {
-  const waiting = state.orders.filter((o) => o.status === "aguardando").length;
   return `<section class="copilot-layout">
     <aside class="sidebar">
-      <div class="card sidebar-card">
-        ${eyebrow("Área privada da dona")}
-        <h2>Copiloto da dona</h2>
-        <p>Decisões da doceria com dados simulados. Custo, margem e receita só aparecem aqui. Nesta demonstração pública não há autenticação real; no produto, esta área terá login próprio.</p>
-        <nav class="side-nav" aria-label="Páginas do copiloto">
-          ${sideItems.map(([slug, label, icon]) => `<a href="#/copiloto/${slug === "visao-geral" ? "" : slug}" class="${active === slug ? "active" : ""}"><span>${icon}</span>${label}</a>`).join("")}
-        </nav>
-      </div>
-      <div class="attention-card"><strong>Atenção hoje</strong><p>${waiting} pedido${waiting === 1 ? "" : "s"} aguardando aprovação e 1 ingrediente abaixo do mínimo.</p></div>
+      <span class="sidebar-label">Copiloto</span>
+      <nav class="side-nav" aria-label="Páginas do copiloto">
+        ${sideItems.map(([slug, label, icon]) => `<a href="#/copiloto/${slug === "visao-geral" ? "" : slug}" class="${active === slug ? "active" : ""}"><span>${icon}</span>${label}</a>`).join("")}
+      </nav>
+      <div class="sidebar-note">Todos os números desta área são simulados para estudo do produto.</div>
     </aside>
     <div class="copilot-main">
-      <header class="copilot-head">${eyebrow(eye)}<h1>${title}</h1><p>${intro}</p></header>
+      <header class="copilot-head"><h1>${title}</h1><p>${intro}</p><span class="simulated-pill"><i></i>Dados simulados</span></header>
       ${content}
-      <p class="note" style="margin-top:22px">Dados simulados para estudo. Pedidos, valores, margens, clientes e ofertas exibidos não representam vendas reais.</p>
     </div>
   </section>`;
 }
@@ -240,12 +238,14 @@ function copilotShell(active, eye, title, intro, content) {
 function overviewPage() {
   const r = D.resultado_mensal;
   const waiting = state.orders.filter((o) => o.status === "aguardando");
-  return copilotShell("visao-geral", "Visão geral · Janeiro de 2027 fechado", "Hoje na doceria, <em class=\"accent\">sem ruído</em>", "O que precisa de decisão, o que já está aprovado e onde o mês fechou. Sem conversa solta, sem número sem contexto.", `
-    <div class="metrics">
-      ${metric("Faturamento do mês", money(r.faturamento), "108 pedidos aprovados")}
-      ${metric("Resultado operacional", money(r.resultado_operacional), "Após todos os custos")}
-      ${metric("Margem", pct(r.margem_operacional * 100), "Meta de 65,0%")}
-      ${metric("Ticket médio", money(r.ticket_medio), "Faturamento ÷ pedidos")}
+  return copilotShell("visao-geral", "", "Visão geral", "Janeiro de 2027 fechado. Tudo o que aconteceu nas fornadas de terça e sexta, com o que merece sua decisão agora.", `
+    <div class="metrics metrics-copilot">
+      ${metric("Faturamento", "R$ 4.390", "9 fornadas no mês")}
+      ${metric("Pedidos aprovados", "108", "ticket médio de R$ 40,65")}
+      ${metric("Resultado operacional", money(r.resultado_operacional), "depois de todos os custos", "terra-value")}
+      ${metric("Margem", pct(r.margem_operacional * 100), "líquida em janeiro", "terra-value")}
+      ${metric("Custos totais", "R$ 1.555,71", "ingredientes, embalagem, tempo e entrega")}
+      ${metric("Lucro por fornada", "R$ 314,92", "média das 9 fornadas")}
     </div>
     <div class="grid-2" style="margin-top:18px">
       <article class="card panel">
@@ -276,38 +276,35 @@ function overviewPage() {
 }
 
 const orderStatus = {
-  aguardando: ["Aguardando aprovação", "amber"], aprovado: ["Aprovado", "green"], producao: ["Em produção", "terra"],
+  aguardando: ["Aguardando", "amber"], aprovado: ["Aprovado", "green"], producao: ["Em produção", "terra"],
   pronto: ["Pronto", "green"], entregue: ["Entregue", "gray"], recusado: ["Recusado", "red"]
 };
 function orderCard(o) {
   const [label, tone] = orderStatus[o.status];
   return `<article class="card order-card">
-    <div class="order-top"><div><span class="order-code">${o.id}</span><h3>${o.customer}</h3></div>${status(label, tone)}</div>
-    <p style="margin-top:12px"><strong>${o.items}</strong></p>
-    <div class="order-meta"><span>Fornada<br><strong>${o.batch}</strong></span><span>Entrega<br><strong>${o.delivery}</strong></span><span>Total<br><strong>${money(o.total)}</strong></span><span>Margem simulada<br><strong>${pct(o.margin)}</strong></span></div>
+    <div class="order-top"><span class="order-code">${o.id}</span>${status(label, tone)}</div>
+    <h3>${o.customer}</h3>
+    <p class="order-when">${o.batch} · ${o.delivery}</p>
+    <p class="order-total">${money(o.total)}</p>
+    <p class="order-date">${o.date}</p>
+    <p class="order-items">${o.items}</p>
     <div class="card-actions">
       <button class="btn btn-secondary btn-small" type="button" data-order-detail="${o.id}">Ver detalhes</button>
-      ${o.status === "aguardando" ? `<button class="btn btn-primary btn-small" type="button" data-order-approve="${o.id}">Aprovar</button><button class="btn btn-danger btn-small" type="button" data-order-reject="${o.id}">Recusar</button>` : ""}
+      ${o.status === "aguardando" ? `<button class="btn btn-primary btn-small" type="button" data-order-approve="${o.id}">Aprovar</button><button class="btn btn-secondary btn-small" type="button" data-demo-action="Pedido de ajuste registrado na simulação. A conversa volta para a cliente sem confirmar o pedido.">Pedir ajuste</button><button class="text-danger" type="button" data-order-reject="${o.id}">Recusar</button>` : ""}
     </div>
   </article>`;
 }
 function ordersPage() {
-  const groups = [["aguardando", "Aguardando aprovação"], ["aprovado", "Aprovados"], ["producao", "Em produção"], ["pronto", "Prontos"], ["entregue", "Entregues"], ["recusado", "Recusados"]];
+  const groups = [["aguardando", "Aguardando"], ["aprovado", "Aprovados"], ["producao", "Em produção"], ["pronto", "Prontos"], ["entregue", "Entregues"], ["recusado", "Recusados"]];
   const count = (s) => state.orders.filter((o) => o.status === s).length;
-  return copilotShell("pedidos", "Pedidos · Dados simulados", "Fila de <em class=\"accent\">pedidos</em>", "Nenhum pedido é confirmado sem aprovação da dona. O agente monta, calcula e organiza; a decisão final continua humana.", `
-    <div class="metrics">
-      ${metric("Aguardando aprovação", count("aguardando"), "Precisam de decisão")}
-      ${metric("Aprovados", count("aprovado"), "Entram na produção")}
-      ${metric("Em produção", count("producao"), "Fornada atual")}
-      ${metric("Prontos/entregues", count("pronto") + count("entregue"), "Retirada ou rota")}
+  const filter = state.orderFilter || "todos";
+  const visible = filter === "todos" ? state.orders : state.orders.filter((o) => o.status === filter);
+  return copilotShell("pedidos", "", "Pedidos", "Cada pedido chega montado pelo agente e espera a sua decisão. Aprovar coloca na fornada; ajustar devolve a conversa para a cliente.", `
+    <div class="filter-pills" role="tablist" aria-label="Filtrar pedidos">
+      <button type="button" class="${filter === "todos" ? "active" : ""}" data-order-filter="todos">Todos <span>${state.orders.length}</span></button>
+      ${groups.map(([key, label]) => `<button type="button" class="${filter === key ? "active" : ""}" data-order-filter="${key}">${label} <span>${count(key)}</span></button>`).join("")}
     </div>
-    <div class="stack" style="margin-top:28px">
-      ${groups.map(([key, label]) => {
-        const orders = state.orders.filter((o) => o.status === key);
-        if (!orders.length) return "";
-        return `<section><div class="card-title-row"><h3>${label}</h3>${status(`${orders.length} pedido${orders.length === 1 ? "" : "s"}`, key === "aguardando" ? "amber" : "gray")}</div><div class="grid-2">${orders.map(orderCard).join("")}</div></section>`;
-      }).join("")}
-    </div>`);
+    <div class="grid-2 orders-grid">${visible.map(orderCard).join("")}</div>`);
 }
 function openOrderModal(id) {
   const o = state.orders.find((item) => item.id === id); if (!o) return;
@@ -325,6 +322,7 @@ function openOrderModal(id) {
   </section></div>`;
 }
 function bindOrders() {
+  document.querySelectorAll("[data-order-filter]").forEach((b) => b.addEventListener("click", () => { state.orderFilter = b.dataset.orderFilter; render(); }));
   document.querySelectorAll("[data-order-detail]").forEach((b) => b.addEventListener("click", () => openOrderModal(b.dataset.orderDetail)));
   document.querySelectorAll("[data-order-approve]").forEach((b) => b.addEventListener("click", () => changeOrder(b.dataset.orderApprove, "aprovado")));
   document.querySelectorAll("[data-order-reject]").forEach((b) => b.addEventListener("click", () => changeOrder(b.dataset.orderReject, "recusado")));
@@ -356,8 +354,8 @@ function cadastrosPage() {
   ];
   let content = "";
   if (state.cadastroTab === "produtos") {
-    content = `<div class="card-actions" style="margin:0 0 18px"><button class="btn btn-primary btn-small" type="button" data-demo-action="Cadastro de produto demonstrativo: na versão real, a dona cadastra sem mexer em código.">Novo produto</button></div>
-    <div class="product-grid">${products.map((p) => `<article class="card product-card"><div class="card-title-row"><h3>${p.name}</h3>${status(p.status, "green")}</div><p>${p.desc}</p><div class="spec-grid"><div><small>Preço</small><strong>${money(p.price)}</strong></div><div><small>Custo total</small><strong>${money(p.cost)}</strong></div><div><small>Margem</small><strong>${pct(p.margin)}</strong></div><div><small>Peso</small><strong>${p.weight}</strong></div><div><small>Validade</small><strong>${p.validity}</strong></div><div><small>Status</small><strong>${p.status}</strong></div></div></article>`).join("")}</div>`;
+    content = `<div class="cadastro-toolbar"><span>${products.length} produtos cadastrados</span><button class="btn btn-primary btn-small" type="button" data-demo-action="Cadastro de produto demonstrativo: na versão real, a dona cadastra sem mexer em código.">+ Novo produto</button></div>
+    <div class="product-rows">${products.map((p) => `<article class="card product-row"><div class="photo-placeholder"><span>▧</span><small>Foto<br>real</small></div><div class="product-main"><div class="product-name-row"><h3>${p.name}</h3>${status("Disponível", "green")}${status(p.category, "gray")}</div><p>${p.meta}</p></div><div class="product-numbers"><div><small>Preço</small><strong>${money(p.price)}</strong></div><div><small>Custo</small><strong>${money(p.cost)}</strong></div><div><small>Margem</small><strong class="margin-value">${pct(p.margin)}</strong></div></div></article>`).join("")}</div>`;
   } else if (state.cadastroTab === "ingredientes") {
     content = table(
       [{ label: "Ingrediente" }, { label: "Estoque atual", num: true }, { label: "Mínimo", num: true }, { label: "Custo por unidade", num: true }, { label: "Fornecedor" }, { label: "Cobertura" }, { label: "Nível" }],
@@ -367,7 +365,7 @@ function cadastrosPage() {
     content = `<div class="alert-box green" style="margin-bottom:18px"><span>♢</span><div><strong>Receita privada — só a dona vê</strong><p>Nunca aparece para a cliente nem no chat. Quantidades detalhadas ficam fora desta demonstração pública.</p></div></div>
     <div class="grid-2">${recipes.map(([name, yieldText, cost, time, loss, ingredientsText]) => `<article class="card product-card"><h3>${name}</h3><p>${ingredientsText}</p><div class="spec-grid"><div><small>Rendimento</small><strong>${yieldText}</strong></div><div><small>Custo por unidade</small><strong>${cost}</strong></div><div><small>Tempo</small><strong>${time}</strong></div><div><small>Perda esperada</small><strong>${loss}</strong></div></div></article>`).join("")}</div>`;
   }
-  return copilotShell("cadastros", "Cadastros · Dados simulados", "Base da <em class=\"accent\">doceria</em>", "Produtos, ingredientes e receitas privadas que alimentam preço, custo, produção e margem. A dona cadastra pela interface, sem mexer em código.", `
+  return copilotShell("cadastros", "", "Cadastros", "É aqui que a doceria vira regra: produto, preço, rendimento, custo e estoque. O agente só promete o que está cadastrado.", `
     <div class="tabs" role="tablist" aria-label="Tipos de cadastro">
       ${[["produtos", "Produtos"], ["ingredientes", "Ingredientes"], ["receitas", "Receitas privadas"]].map(([key, label]) => `<button type="button" role="tab" aria-selected="${state.cadastroTab === key}" class="${state.cadastroTab === key ? "active" : ""}" data-cadastro-tab="${key}">${label}</button>`).join("")}
     </div>${content}`);
@@ -381,224 +379,331 @@ function bindDemoActions() {
 }
 
 function productionPage() {
-  const p = D.producao_compras;
-  return copilotShell("producao", "Produção e compras · Dados simulados", "Da demanda aprovada <em class=\"accent\">à forma</em>", "O agente transforma pedidos aprovados em produção possível: forma por sabor, sobra prevista, tempo de trabalho e compra sem excesso.", `
-    <div class="metrics">
-      ${metric("Demanda aprovada", "49 un", "19 Intenso · 30 Castanhas")}
-      ${metric("Capacidade", "60 un", "Fornada de sexta")}
-      ${metric("Formas necessárias", "3", "Tamanhos mistos por sabor")}
-      ${metric("Sobra prevista", "7 un", "12,5% da produção")}
+  const shopping = [
+    ["Castanhas-do-pará", "1 pacote 500 g · abaixo do mínimo", 46],
+    ["Creme de leite", "1 caixa 12 un · abaixo do mínimo", 42],
+    ["Frutas vermelhas", "1 kg · 6 geleias na fornada", 32],
+    ["Potes de vidro 150 ml", "10 un · estoque 2 de 6", 32],
+    ["Cacau em pó", "1 pacote 500 g · acabou no fim do mês", 29],
+    ["Papel-manteiga", "1 rolo · consumo da fornada", 18],
+    ["Lacres e etiquetas", "1 kit · reposição", 32]
+  ];
+  const alerts = [
+    ["Pote de vidro 150 ml", "2 / mín 10 un", 20, "red"],
+    ["Castanhas-do-pará", "0,3 / mín 0,5 kg", 60, "red"],
+    ["Creme de leite", "4 / mín 6 un", 66, "red"],
+    ["Frutas vermelhas", "1 / mín 1 kg", 72, "gold"]
+  ];
+  return copilotShell("producao", "", "Produção e compras", "A demanda aprovada vira forma, tempo e lista de compras. É aqui que a capacidade real da dona aparece antes de aceitar mais pedidos.", `
+    <div class="metrics metrics-copilot">
+      ${metric("Fornada", "29/01", "sexta-feira")}
+      ${metric("Brownies a produzir", "56", "em 3 formas", "terra-value")}
+      ${metric("Sobra prevista", "7", "unidades do plano")}
+      ${metric("Compras", money(231), "7 itens calculados")}
     </div>
-    <div class="grid-2" style="margin-top:18px">
-      <article class="card panel">
-        <div class="panel-head"><div><h3>Plano de produção</h3><p>Fornada simulada de sexta, 29/01/2027</p></div>${status("2,86 h estimadas", "terra")}</div>
-        ${[["Intenso", "19 aprovados · 1 forma 30×20 · produz 24", 79], ["Castanhas", "30 aprovados · 2 formas 20×20 · produz 32", 94], ["Geleia 150 ml", "6 aprovadas · produção separada", 60]].map(([name, detail, width]) => `<div style="margin-bottom:20px"><div class="progress-row"><span><strong>${name}</strong><br>${detail}</span><strong>${width}%</strong></div><div class="progress"><i style="width:${width}%"></i></div></div>`).join("")}
-        <div class="alert-box green"><span>✓</span><div><strong>Forma mista reduz a sobra</strong><p>Produção de ${p.produzido} brownies para demanda de 49, com sobra planejada de ${p.sobra}.</p></div></div>
-      </article>
-      <article class="card panel">
-        <div class="panel-head"><div><h3>Sobra da fornada anterior</h3><p>Destino sugerido pelo copiloto</p></div>${status("90 no mês", "amber")}</div>
-        <div class="money-list"><li><span>Sobra simulada de janeiro</span><strong>90 brownies</strong></li><li><span>Percentual da produção</span><strong>27,4%</strong></li><li><span>Custo da sobra</span><strong class="negative">${money(D.resultado_mensal.custo_sobra)}</strong></li><li><span>Destino sugerido</span><strong>Reserva antecipada</strong></li></div>
-        <p class="muted" style="margin-top:16px">Antes de aumentar a fornada, vender o excedente previsto com reserva ou ajustar a forma por sabor.</p>
-      </article>
-    </div>
-    <article class="card panel" style="margin-top:18px">
-      <div class="panel-head"><div><h3>Lista de compras calculada</h3><p>Estoque descontado antes de sugerir compra · total simulado de ${money(p.custo_total_compra)}</p></div><span class="simulated-pill"><i></i>Simulado</span></div>
-      ${table([{ label: "Ingrediente" }, { label: "Pacotes", num: true }, { label: "Custo estimado", num: true }, { label: "Leitura" }], p.compras.map((item) => [item.insumo.replace(" (simulado)", ""), item.pacotes, money(item.custo), status("Comprar", "amber")]))}
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Demanda aprovada por sabor</h3><p>Fornada de 29/01/2027 · sexta</p></div></div>
+      <div class="demand-row"><span>Intenso</span><strong>19</strong><div class="progress sage"><i style="width:63%"></i></div></div>
+      <div class="demand-row"><span>Castanhas</span><strong>30</strong><div class="progress"><i style="width:100%"></i></div></div>
+    </article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Plano de produção</h3><p>Forma escolhida por rendimento da receita</p></div></div>
+      <div class="plan-metrics">
+        <div><span>Demanda</span><strong>49</strong><p>brownies aprovados</p></div>
+        <div><span>Produção</span><strong>56</strong><p>brownies por forma</p></div>
+        <div><span>Sobra</span><strong>7</strong><p>unidades excedentes</p></div>
+        <div><span>Tempo</span><strong>2,86 h</strong><p>de trabalho</p></div>
+      </div>
+      <div class="form-rows">
+        <div><span class="form-icon">▭</span><div><strong>Intenso</strong><p>1 × 30×20</p></div><strong>24 un</strong></div>
+        <div><span class="form-icon">▭</span><div><strong>Castanhas</strong><p>2 × 20×20</p></div><strong>32 un</strong></div>
+      </div>
+      <p class="rule-line">${status("Regra", "green")} A escolha da forma vem do rendimento da receita e da demanda aprovada por sabor — não do que sobrou na fornada anterior.</p>
+    </article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Lista de compras</h3><p>Calculada pela produção aprovada e pelo estoque</p></div></div>
+      <ul class="shopping-list">${shopping.map(([name, detail, value]) => `<li><div><strong>${name}</strong><p>${detail}</p></div><span>${money(value)}</span></li>`).join("")}</ul>
+      <div class="shopping-total"><div><span>Total da compra</span><p>produção aprovada − estoque atual</p></div><strong>${money(231)}</strong></div>
+    </article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Alertas de estoque</h3><p>O que pode travar a fornada</p></div></div>
+      ${alerts.map(([name, detail, width, tone]) => `<div class="stock-alert"><div><span>${name}</span><small>${detail}</small></div><div class="stock-bar ${tone}"><i style="width:${width}%"></i></div>${tone === "red" ? `<p>${status("Repor", "red")} abaixo do mínimo para a próxima fornada</p>` : ""}</div>`).join("")}
+      <p class="note">Validade próxima: ovos caipiras (08/01) e creme de leite (22/01).</p>
+    </article>
+    <article class="sobra-card" style="margin-top:22px">
+      <span>Sobra de janeiro</span><h3>90 brownies · ${money(237.15)}</h3>
+      <p>27,4% da produção. Cada unidade produzida a mais custa cerca de R$ 2,63 em ingrediente, embalagem e tempo.</p>
     </article>`);
 }
 
 function customersPage() {
-  const rows = D.analitica.clientes.map((c, i) => [
-    `<strong>${c.nome}</strong>`, c.regiao, c.pedidos, money(c.gasto), money(c.ticket),
-    i === 0 ? "Kit 4" : i === 1 ? "Kit 4 família" : i === 2 ? "Kit café" : "Degustação",
-    i === 3 ? "Há 24 dias" : "Última fornada",
-    status(i === 3 ? "Em risco" : i === 0 ? "VIP" : "Recorrente", i === 3 ? "amber" : "green")
-  ]);
-  return copilotShell("clientes", "Clientes · Dados simulados", "Quem compra <em class=\"accent\">da doceria</em>", "Clientes cadastradas a partir de conversas autorizadas, com histórico, região, preferência e sinal de relacionamento. Sem raspar conversa pessoal e sem mensagem sem consentimento.", `
-    <div class="metrics">
-      ${metric("Clientes no mês", "56", "Base simulada")}
-      ${metric("Recorrentes", "33", "58,9% de recompra")}
-      ${metric("Ticket médio", money(40.65), "Janeiro de 2027")}
-      ${metric("Em risco", "7", "Sem compra há 21+ dias")}
-    </div>
-    <article class="card panel" style="margin-top:18px">
-      <div class="panel-head"><div><h3>Ranking de clientes</h3><p>Quem mais comprou e quem merece atenção</p></div><span class="simulated-pill"><i></i>Simulado</span></div>
-      ${table([{ label: "Cliente" }, { label: "Bairro" }, { label: "Pedidos", num: true }, { label: "Total gasto", num: true }, { label: "Ticket", num: true }, { label: "Preferência" }, { label: "Última compra" }, { label: "Sinal" }], rows)}
+  const clients = [
+    ["Ana Paula Souza", "Fiel", "green", "cliente desde mar/2026", 12, 46.20, "22/01/2027", "Centro", "Kit 4 brownies", "2× por mês"],
+    ["Elisa Martins", "Fiel", "green", "cliente desde jun/2026", 9, 52.10, "26/01/2027", "Boa Vista", "Kit 4 brownies", "2× por mês"],
+    ["Camila Ferreira", "Em risco", "amber", "cliente desde fev/2026", 7, 41.50, "08/12/2026", "Jardim das Flores", "Kit café", "1× por mês"],
+    ["Gabriela Nunes", "Em risco", "amber", "cliente desde abr/2026", 6, 44.80, "20/11/2026", "Vila Nova", "Degustação 1+1", "1× por mês"],
+    ["Mariana Lopes", "Nova", "terra", "cliente desde jan/2027", 2, 34, "12/01/2027", "Centro", "Degustação 1+1", "1ª compra"],
+    ["Beatriz Almeida", "Nova", "terra", "cliente desde jan/2027", 1, 39, "19/01/2027", "Vila Nova", "Kit café", "1ª compra"],
+    ["Fernanda Costa", "Fiel", "green", "cliente desde mai/2026", 8, 48.30, "24/01/2027", "Boa Vista", "Brownie com Castanhas", "2× por mês"],
+    ["Juliana Ribeiro", "Fiel", "green", "cliente desde ago/2026", 5, 43.60, "25/01/2027", "Centro", "Kit 4 brownies", "1× por mês"]
+  ];
+  return copilotShell("clientes", "", "Clientes", "Clientes cadastradas a partir de conversas autorizadas no WhatsApp. O copiloto sugere relacionamento só para quem consentiu.", `
+    <div class="filter-pills"><button type="button" class="active">Todas <span>8</span></button><button type="button">Fiéis <span>2</span></button><button type="button">Novas <span>2</span></button><button type="button">Em risco <span>2</span></button><button type="button">Para reativar <span>2</span></button></div>
+    <div class="grid-2 client-cards">${clients.map(([name, tag, tone, since, orders, ticket, last, region, favorite, frequency]) => `<article class="card client-card">
+      <div class="client-top"><div><h3>${name}</h3><p>${since}</p></div>${status(tag, tone)}</div>
+      <div class="client-grid"><span>Pedidos <strong>${orders}</strong></span><span>Ticket <strong>${money(ticket)}</strong></span><span>Última <strong>${last}</strong></span><span>Região <strong>${region}</strong></span><span>Favorito <strong>${favorite}</strong></span><span>Frequência <strong>${frequency}</strong></span></div>
+      <p class="authorized">◎ contato autorizado no WhatsApp</p>
+    </article>`).join("")}</div>
+    <article class="card panel" style="margin-top:24px">
+      <div class="panel-head"><div><h3>Indicações do copiloto</h3><p>Relacionamento com evidência</p></div></div>
+      <div class="stack">
+        <div class="indication"><h4>✦ Reative 2 clientes que compravam todo mês</h4><p>Camila e Gabriela não compram desde dezembro e novembro. Ticket médio do grupo: R$ 43,15.</p>${status("+R$ 328 / mês se 2 voltarem 2×", "green")}</div>
+        <div class="indication"><h4>✦ Peça avaliação de quem comprou 3 vezes ou mais</h4><p>4 clientes elegíveis, todas com contato autorizado no WhatsApp.</p>${status("Mais recompra sem custo de mídia", "green")}</div>
+      </div>
     </article>
-    <div class="grid-3" style="margin-top:18px">
-      ${[["Novas", "14 clientes", "Degustação guiada na primeira fornada."], ["Recorrentes", "33 clientes", "Lembrete de recompra com consentimento."], ["Em risco", "7 clientes", "Reativação com produto favorito, sem desconto automático."]].map(([t, n, d]) => `<article class="card panel"><h3>${t}</h3><p class="serif" style="font-size:2rem;margin:14px 0 6px">${n}</p><p class="muted">${d}</p></article>`).join("")}
-    </div>`);
+    <div class="consent-note">ⓘ Clientes entram na base apenas quando autorizam o contato. Sem consentimento, o copiloto mostra o histórico mas bloqueia qualquer mensagem.</div>`);
 }
 
 function deliveriesPage() {
   const neighborhoods = [
-    ["Centro", "1,2 km", money(5), 18, money(90), status("Atendido", "green")],
-    ["Jardim Europa", "2,8 km", money(8), 14, money(112), status("Atendido", "green")],
-    ["Cidade Jardim", "3,4 km", money(9), 11, money(99), status("Atendido", "green")],
-    ["Parque Novo Mundo", "5,1 km", money(12), 8, money(96), status("Pedido mínimo", "amber")],
+    ["Centro", "1,2 km", money(5), 46, money(230), status("Atendido", "green")],
+    ["Boa Vista", "2,8 km", money(8), 24, money(192), status("Atendido", "green")],
+    ["Jardim das Flores", "3,4 km", money(9), 22, money(198), status("Atendido", "green")],
+    ["Vila Nova", "5,1 km", money(12), 10, money(120), status("Pedido mínimo", "amber")],
     ["Distrito Industrial", "8,6 km", "—", 3, money(0), status("Fora da área", "red")]
   ];
-  return copilotShell("entregas", "Entregas e região · Dados simulados", "Onde a doceria <em class=\"accent\">entrega</em>", "Área, taxa, rota e margem depois da entrega. O agente nunca promete entrega fora da área cadastrada; ele chama a dona.", `
-    <div class="metrics">
-      ${metric("Entregas no mês", "51", "47% dos pedidos")}
-      ${metric("Receita de entrega", money(397), "Taxas simuladas")}
-      ${metric("Taxa média", money(7.78), "Por entrega")}
-      ${metric("Fora da área", "3", "Escalados para a dona")}
+  return copilotShell("entregas", "", "Entregas e região", "Onde a doceria vende e quanto cada bairro custa. A margem aqui é sempre depois da entrega.", `
+    <div class="metrics metrics-copilot">
+      ${metric("Áreas atendidas", "4", "2 com taxa cadastrada")}
+      ${metric("Pedidos com entrega", "62", "de 108 no mês")}
+      ${metric("Custo de entrega", "R$ 315,21", "soma das rotas")}
+      ${metric("Melhor margem", "67,4%", "Centro, após a entrega", "terra-value")}
     </div>
-    <div class="grid-2" style="margin-top:18px">
-      <article class="card map-card" aria-label="Mapa estilizado de áreas atendidas">
-        <span class="map-pin center" style="left:50%;top:52%">Ateliê</span>
-        <span class="map-pin" style="left:39%;top:38%">Centro · ${money(5)}</span>
-        <span class="map-pin" style="left:66%;top:34%">Jardim Europa · ${money(8)}</span>
-        <span class="map-pin" style="left:68%;top:68%">Cidade Jardim · ${money(9)}</span>
-        <span class="map-pin" style="left:28%;top:72%">Parque Novo Mundo · ${money(12)}</span>
-      </article>
-      <article class="card panel">
-        <div class="panel-head"><div><h3>Rotas agrupadas</h3><p>Fornada de sexta simulada</p></div>${status("2 rotas", "terra")}</div>
-        <div class="stack">
-          <div class="alert-box green"><span>◎</span><div><strong>Rota Centro + Jardim Europa</strong><p>9 paradas agrupadas, saída após a aprovação da fornada.</p></div></div>
-          <div class="alert-box"><span>◎</span><div><strong>Rota Cidade Jardim + Parque Novo Mundo</strong><p>7 paradas. Parque Novo Mundo só compensa com pedido mínimo ou rota cheia.</p></div></div>
-          <div class="alert-box red"><span>!</span><div><strong>Fora da área</strong><p>Distrito Industrial não recebe promessa automática. O agente chama a dona.</p></div></div>
-        </div>
-      </article>
-    </div>
-    <article class="card panel" style="margin-top:18px">
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Áreas atendidas</h3><p>Rotas agrupadas por proximidade</p></div></div>
+      <div class="area-map" aria-label="Mapa estilizado de áreas atendidas">
+        <span class="area-ellipse centro"></span><span class="area-ellipse boa-vista"></span><span class="area-ellipse jardim"></span><span class="area-ellipse vila"></span>
+        <span class="area-label" style="left:45%;top:48%">Centro<small>46 pedidos</small></span>
+        <span class="area-label" style="left:68%;top:34%">Boa Vista<small>24 pedidos</small></span>
+        <span class="area-label" style="left:66%;top:72%">Jardim das Flores<small>22 pedidos</small></span>
+        <span class="area-label" style="left:88%;top:55%">Vila Nova<small>10 pedidos</small></span>
+        <span class="atelier-dot"></span><span class="atelier-label">Ateliê</span>
+      </div>
+      <div class="route-list"><span>◎ Rota 1: Centro + Boa Vista</span><span>◎ Rota 2: Jardim das Flores</span><span>◎ Rota 3: Vila Nova</span><span class="muted">capacidade: 18 entregas por fornada</span></div>
+    </article>
+    <article class="card panel" style="margin-top:22px">
       <div class="panel-head"><div><h3>Bairros atendidos</h3><p>Taxa, distância e receita de entrega simuladas</p></div></div>
       ${table([{ label: "Bairro" }, { label: "Distância", num: true }, { label: "Taxa", num: true }, { label: "Pedidos", num: true }, { label: "Receita de entrega", num: true }, { label: "Status" }], neighborhoods)}
+      <p class="note">Fora da área, o agente não promete entrega: ele chama a dona para avaliar.</p>
     </article>`);
 }
 
 function financePage() {
-  const r = D.resultado_mensal;
-  const history = D.analitica.historico;
-  const max = Math.max(...history.map((m) => m.faturamento));
-  const costs = [["Ingredientes e embalagem", 1130.38], ["Tempo da dona", 425.33], ["Sobra e perda", 237.15], ["Entrega subsidiada", 148], ["Descontos", 96], ["Outros custos simulados", -481.15]];
-  const productRows = [
-    ["Kit 4 brownies", 25, money(1475), money(535), money(940), pct(63.7)],
-    ["Brownie com Castanhas", 42, money(756), money(259.56), money(496.44), pct(65.7)],
-    ["Brownie Intenso", 43, money(645), money(233.06), money(411.94), pct(63.9)],
-    ["Degustação 1+1", 21, money(609), money(227.85), money(381.15), pct(62.6)],
-    ["Geleia 150 ml", 17, money(476), money(189.55), money(286.45), pct(60.2)],
-    ["Kit café", 11, money(429), money(174.35), money(254.65), pct(59.4)]
+  const history = [
+    ["AGO/2026", 2680, 56.3], ["SET/2026", 3120, 58.2], ["OUT/2026", 3545, 60.4],
+    ["NOV/2026", 3980, 61.9], ["DEZ/2026", 4215, 61.4], ["JAN/2027", 4390, 64.6]
   ];
-  return copilotShell("financeiro", "Financeiro · Janeiro de 2027", "O dinheiro da doceria, <em class=\"accent\">explicado</em>", "Faturamento não basta. Aqui a dona vê resultado, margem, custo, sobra e contribuição de cada produto, com dados simulados.", `
-    <div class="metrics">
-      ${metric("Faturamento", money(r.faturamento), "108 pedidos aprovados")}
-      ${metric("Resultado operacional", money(r.resultado_operacional), "Após custos simulados")}
-      ${metric("Margem", pct(r.margem_operacional * 100), "Meta de 65,0%")}
-      ${metric("Custos totais", money(r.faturamento - r.resultado_operacional), "Inclui tempo valorizado")}
+  const max = 4390;
+  const costs = [
+    ["Ingredientes", 742, "inclui a sobra de janeiro", 100],
+    ["Embalagem", 186.50, "caixas, potes e etiquetas", 25],
+    ["Tempo de produção", 312, "26 h de trabalho", 42],
+    ["Entrega", 315.21, "rotas e combustível", 42]
+  ];
+  const productRows = [
+    ["Kit 4 brownies", 42, money(2478), status("76,6%", "green"), money(1898)],
+    ["Kit café", 18, money(702), status("69,6%", "amber"), money(489)],
+    ["Degustação 1+1", 16, money(464), status("76,2%", "green"), money(354)],
+    ["Brownie Intenso (avulso)", 14, money(210), status("77,0%", "green"), money(162)],
+    ["Brownie com Castanhas (avulso)", 11, money(198), status("77,3%", "green"), money(153)],
+    ["Geleia caseira 150 ml", 7, money(196), status("74,3%", "green"), money(146)],
+    ["Taxas de entrega", "—", money(142), status("100,0%", "green"), money(142)]
+  ];
+  return copilotShell("financeiro", "", "Financeiro", "Faturamento, margem e lucro com o custo real da operação: ingrediente, embalagem, tempo, entrega e sobra.", `
+    <div class="metrics metrics-copilot">
+      ${metric("Faturamento", "R$ 4.390", "janeiro de 2027")}
+      ${metric("Custos totais", "R$ 1.555,71", "35,4% do faturamento")}
+      ${metric("Resultado / lucro", "R$ 2.834,29", "operacional do mês", "terra-value")}
+      ${metric("Margem", "64,6%", "+1,5 p.p. sobre dezembro", "terra-value")}
     </div>
-    <div class="grid-2" style="margin-top:18px">
-      <article class="card panel">
-        <div class="panel-head"><div><h3>Histórico</h3><p>Faturamento simulado mês a mês</p></div></div>
-        ${comboChart(history)}
-      </article>
-      <article class="card panel">
-        <div class="panel-head"><div><h3>Para onde foi o dinheiro</h3><p>Composição simulada dos custos</p></div></div>
-        ${costs.filter(([, v]) => v > 0).map(([label, value]) => `<div class="cost-row"><span>${label}</span><span class="progress"><i style="width:${Math.min(100, value / 1130.38 * 100)}%"></i></span><strong>${money(value)}</strong></div>`).join("")}
-        <p class="note">A sobra entra como custo porque ingrediente, embalagem e tempo já foram gastos.</p>
-      </article>
-    </div>
-    <article class="card panel" style="margin-top:18px">
-      <div class="panel-head"><div><h3>Resultado por produto</h3><p>Unidades, faturamento, custo, contribuição e margem simulados</p></div></div>
-      ${table([{ label: "Produto" }, { label: "Unidades", num: true }, { label: "Faturamento", num: true }, { label: "Custo", num: true }, { label: "Contribuição", num: true }, { label: "Margem", num: true }], productRows)}
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Histórico mensal</h3><p>Faturamento em cima, margem em cada coluna</p></div></div>
+      <div class="finance-chart">${history.map(([month, value, margin], i) => `<div class="finance-col"><span class="finance-margin">${pct(margin)}</span><span class="finance-bar ${i === 5 ? "current" : ""}" style="height:${Math.round(value / max * 100)}%"></span><strong>${month}</strong><small>R$ ${value.toLocaleString("pt-BR")}</small></div>`).join("")}</div>
+      <div class="chart-stats"><div><span>Dez → Jan</span><strong class="positive">↗ +4,2%</strong></div><div><span>Lucro</span><strong class="positive">↗ +R$ 246,28</strong></div><div><span>Ticket médio</span><strong class="negative">↘ −R$ 1,10</strong></div></div>
     </article>
-    <div class="grid-3" style="margin-top:18px">
-      <article class="card panel"><h3>Resultado por canal</h3><div class="money-list" style="margin-top:14px"><li><span>WhatsApp</span><strong>68%</strong></li><li><span>Indicação</span><strong>21%</strong></li><li><span>Encomenda direta</span><strong>11%</strong></li></div></article>
-      <article class="card panel"><h3>Leitura do mês</h3><p class="muted" style="margin-top:12px">Sexta concentrou 63,9% do faturamento. Kit 4 liderou a receita com 33,6%. A sobra de 90 brownies foi o principal vazamento.</p></article>
-      <article class="card panel"><h3>Previsão simples</h3><p class="muted" style="margin-top:12px">Mantendo ticket de ${money(40.65)} e 8 fornadas, a meta de ${money(6000)} pede cerca de 148 pedidos no mês, acima da capacidade simulada de 128.</p></article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Onde o dinheiro foi</h3><p>Custos de janeiro</p></div></div>
+      ${costs.map(([label, value, detail, width]) => `<div class="money-bar-row"><div><span>${label}</span><strong>${money(value)}</strong></div><div class="progress"><i style="width:${width}%"></i></div><p>${detail}</p></div>`).join("")}
+      <p class="note">A sobra de janeiro (R$ 237,15) já está dentro desses custos.</p>
+    </article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Canal de venda</h3><p>Origem dos pedidos</p></div></div>
+      ${[["WhatsApp", 92], ["Indicação", 5], ["Instagram", 3]].map(([label, value]) => `<div class="channel-row"><span>${label}</span><div class="progress sage"><i style="width:${value}%"></i></div><strong>${value}%</strong></div>`).join("")}
+    </article>
+    <article class="card panel" style="margin-top:22px">
+      <div class="panel-head"><div><h3>Resultado por produto</h3><p>Margem de contribuição antes de tempo e entrega</p></div></div>
+      ${table([{ label: "Produto" }, { label: "Pedidos", num: true }, { label: "Faturamento", num: true }, { label: "Margem", num: true }, { label: "Contribuição", num: true }], productRows)}
+      <p class="note">Meta de margem por produto: 72%. Abaixo disso, o copiloto sugere reajuste.</p>
+    </article>
+    <div class="stack" style="margin-top:22px">
+      <article class="card insight-row"><span>Mais vendem</span><h3>Kit 4 brownies</h3><p>42 pedidos · 38,9% do volume</p></article>
+      <article class="card insight-row"><span>Mais lucram</span><h3>Kit 4 e Kit café</h3><p>R$ 2.387 de contribuição somados</p></article>
+      <article class="insight-row warning"><span>Ocupam capacidade sem retorno</span><h3>Brownie avulso e degustação</h3><p>25 pedidos que exigem forma dedicada e respondem por só 15,3% do faturamento.</p></article>
+      <article class="forecast-card"><span>✦ Previsão simples da próxima fornada</span><p>Terça, 02/02/2027</p><h3>R$ 1.720 – R$ 1.980</h3><p>Base: média das últimas 4 terças + sazonalidade de fevereiro. É uma faixa de referência, não uma promessa de faturamento.</p></article>
     </div>`);
 }
 
 function opportunitiesPage() {
   const items = [
-    ["Produção", "Vender a sobra antes de produzir", "A sobra simulada foi de 90 brownies e custou R$ 237,15 no mês.", "Até R$ 180/mês", "Alta", "Baixo", "Abrir reserva do excedente previsto antes da fornada de sexta."],
-    ["Demanda", "Campanha para a fornada de terça", "Sexta concentra 63,9% do faturamento; terça tem capacidade ociosa.", "+12 pedidos/mês", "Média", "Médio", "Combo de terça com geleia para aquecer o dia fraco."],
-    ["Entrega", "Pedido mínimo onde a entrega destrói a margem", "Região distante vazou R$ 148,00 simulados em entrega subsidiada.", "Proteger R$ 148/mês", "Alta", "Baixo", "Exigir pedido mínimo ou rota agrupada cheia."],
-    ["Clientes", "Reativar clientes em risco", "7 clientes simuladas estão sem compra há mais de 21 dias.", "+8 pedidos/mês", "Média", "Baixo", "Mensagem com consentimento usando o produto favorito."],
-    ["Compras", "Trocar a embalagem pelo fornecedor monitorado", "Custo entregue simulado cai de R$ 2,85 para R$ 2,40 por caixa.", "Economizar R$ 96/mês", "Alta", "Médio", "Comprar agora porque o estoque dura só 2 fornadas."],
-    ["Preço", "Testar ajuste no Kit café", "Margem simulada de 59,4%, a menor do cardápio, ainda dentro da faixa de mercado.", "+R$ 44/mês", "Média", "Baixo", "Testar R$ 41,00 em uma fornada e medir conversão."],
-    ["Produto", "Kit café para escritórios", "Clientes recorrentes compram para compartilhar; sexta é o dia forte.", "+6 kits/mês", "Média", "Médio", "Oferta de encomenda antecipada para pequenos grupos."],
-    ["Sazonalidade", "Edição limitada mensal", "Produto novo com janela curta cria urgência sem virar cardápio permanente.", "+R$ 260/mês", "Média", "Médio", "Testar uma edição por mês com produção limitada."]
+    ["Produção", "+R$ 180 / mês", "Reduzir a sobra ajustando formas por sabor", "A produção por forma gera mais brownies do que a demanda de alguns sabores.", "90 brownies sobraram em janeiro (27,4% da produção), custo de R$ 237,15. Em 29/01, 1 forma 30×20 de Intenso produz 24 para uma demanda de 19."],
+    ["Vendas", "Evita recusar R$ 350–500 / mês", "Antecipar o corte de encomendas de sexta", "Sexta concentra quase dois terços do faturamento e a fornada enche antes do fim do dia.", "Sexta representa 63,9% do faturamento de janeiro. A fornada de 29/01 já está com 82% da capacidade aprovada."],
+    ["Clientes", "+R$ 328 / mês", "Reativar clientes que esfriaram", "Duas clientes fiéis pararam de comprar sem reclamação registrada.", "Camila e Gabriela somavam ticket médio de R$ 43,15 e estão há mais de 21 dias sem compra, com contato autorizado."],
+    ["Entrega", "Proteger R$ 148 / mês", "Pedido mínimo na região com entrega cara", "A entrega longa consome a margem de pedidos pequenos.", "Vila Nova e Jardim das Flores vazaram R$ 148,00 simulados em entrega subsidiada no mês."],
+    ["Compras", "Economizar R$ 96 / mês", "Trocar a embalagem pelo fornecedor monitorado", "O custo entregue da caixa personalizada cai mesmo pagando frete.", "Custo entregue simulado de R$ 2,40 contra R$ 2,85 hoje, com estoque para só 2 fornadas."],
+    ["Preço", "+R$ 44 / mês", "Testar ajuste no Kit café", "É a menor margem do cardápio, mas ainda está dentro da faixa de mercado.", "Margem de contribuição de 69,6%, abaixo da meta de 72% por produto. Teste sugerido: R$ 41,00 em uma fornada."],
+    ["Produto", "+12 pedidos / mês", "Combo de terça com geleia", "Terça tem capacidade ociosa e a geleia aumenta o ticket sem exigir nova forma.", "A fornada de terça vende menos que a de sexta e o Kit café já mostra aceitação da combinação."],
   ];
-  return copilotShell("oportunidades", "Oportunidades · Dados simulados", "Onde dá para <em class=\"accent\">ganhar mais</em>", "Cada oportunidade tem evidência, impacto estimado, confiança, esforço e uma ação sugerida. A decisão final é sempre da dona.", `
-    <div class="grid-2">${items.map(([cat, title, evidence, impact, confidence, effort, action]) => `<article class="card opportunity">
-      <div>${status(cat, "terra")}</div><h3>${title}</h3><p><strong>Evidência:</strong> ${evidence}</p>
-      <div class="opp-meta"><div><small>Impacto estimado</small><strong>${impact}</strong></div><div><small>Confiança</small><strong>${confidence}</strong></div><div><small>Esforço</small><strong>${effort}</strong></div></div>
-      <p><strong>Ação sugerida:</strong> ${action}</p>
+  return copilotShell("oportunidades", "", "Oportunidades", "Recomendações do copiloto com problema, evidência, impacto estimado e esforço. Nada é aplicado sem você decidir.", `
+    <div class="opportunity-summary"><span class="summary-icon">✦</span><div><strong>7 oportunidades abertas · impacto somado estimado de R$ 1.300 por mês</strong><p>Os valores são estimativas a partir dos dados simulados de janeiro de 2027. Aplicar uma sugestão apenas registra a decisão neste protótipo.</p></div></div>
+    <div class="grid-2 opportunity-grid">${items.map(([cat, impact, title, desc, evidence]) => `<article class="card opportunity">
+      <div class="opportunity-top">${status(cat, "terra")}${status(impact, "green")}</div>
+      <h3>${title}</h3><p>${desc}</p>
+      <div class="evidence"><span>Evidência</span><p>${evidence}</p></div>
       <button class="btn btn-secondary btn-small" type="button" data-demo-action="Oportunidade registrada na demonstração. Na versão real, ela vira tarefa com prazo e indicador.">Registrar ação</button>
-    </article>`).join("")}</div>
-    <article class="card panel" style="margin-top:18px"><div class="panel-head"><div><h3>Priorização impacto × esforço</h3><p>Começar pelo que protege margem sem aumentar a fornada</p></div></div>
-      <div class="alert-box green"><span>✦</span><div><strong>Primeiro: sobra, entrega e embalagem.</strong><p>São ações de baixo ou médio esforço que atacam vazamentos já medidos na simulação.</p></div></div>
-    </article>`);
+    </article>`).join("")}</div>`);
 }
 
 function intelligencePage() {
-  const history = D.analitica.historico.slice(2);
-  const pricing = D.analitica.precificacao.map((p) => {
-    const margin = (1 - p.custo_total / p.preco_atual) * 100;
-    const recommendation = p.produto === "Kit café" ? "Testar aumento" : margin >= 63 ? "Manter e proteger margem" : "Reposicionar";
-    return [p.produto, money(p.preco_atual), `${money(p.mercado_min)} a ${money(p.mercado_max)}`, money(p.custo_total), pct(margin), status(recommendation, recommendation === "Manter e proteger margem" ? "green" : "amber")];
-  });
-  const suppliers = D.analitica.fornecedores.map((f) => {
-    const delivered = f.preco_encontrado_unidade + f.frete_por_unidade;
-    return [f.item, f.fornecedor, money(f.preco_atual_unidade), money(delivered), money(f.economia_mes) + "/mês", status(f.decisao, f.decisao === "Comprar agora" ? "green" : f.decisao === "Esperar" ? "gray" : "amber")];
-  });
-  const customers = D.analitica.clientes.map((c) => [`<strong>${c.nome}</strong>`, money(c.gasto), c.pedidos, money(c.ticket), c.sinal]);
-  return copilotShell("inteligencia", "Inteligência · Dados simulados", "Análise que vira <em class=\"accent\">decisão</em>", "Meta, histórico, ganhos e perdas, precificação com mercado, fornecedores, clientes, plano de ação e ideias fora da caixa em uma leitura só.", `
-  <div class="stack">
-    <article class="card intel-block">
-      ${eyebrow("01 · Meta do mês")}<h3>Quanto falta para bater a meta</h3><p>A meta não é só um número bonito: ela precisa caber na capacidade, no estoque e nas horas da dona.</p>
-      <div class="goal-grid">
-        <div class="goal-box"><span class="metric-label">Meta de faturamento</span><strong class="big">${money(6000)}</strong><div class="progress-row"><span>${money(4390)} realizados</span><strong>73% · faltam ${money(1610)}</strong></div><div class="progress"><i style="width:73%"></i></div><p class="muted small" style="margin-top:12px">No ticket de ${money(40.65)}, faltam cerca de 40 pedidos. A meta pede 148 pedidos no mês, acima da capacidade simulada de 128.</p></div>
-        <div class="goal-box"><span class="metric-label">Meta de margem</span><strong class="big">65,0%</strong><div class="progress-row"><span>Atual: 64,6%</span><strong>faltam 0,4 ponto</strong></div><div class="progress sage"><i style="width:99.4%"></i></div><p class="muted small" style="margin-top:12px">Reduzir a sobra e proteger a entrega fecha a diferença sem depender só de reajuste.</p></div>
+  const goal = state.goal || { revenue: 6000, margin: 65, ticket: 41, batches: 8 };
+  const missing = Math.max(0, goal.revenue - 4390);
+  const extraOrders = Math.ceil(missing / goal.ticket);
+  const totalOrders = Math.ceil(goal.revenue / goal.ticket);
+  const perBatch = (totalOrders / goal.batches).toFixed(1).replace(".", ",");
+  const resultAtGoal = goal.revenue * goal.margin / 100;
+  const pricingProducts = [
+    { name: "Brownie Intenso", price: 15, cost: 5.42, min: 13, max: 18 },
+    { name: "Brownie com Castanhas", price: 18, cost: 6.18, min: 15, max: 21 },
+    { name: "Kit 4 brownies", price: 59, cost: 21.40, min: 52, max: 68 },
+    { name: "Kit café", price: 39, cost: 15.85, min: 34, max: 45 },
+    { name: "Geleia 150 ml", price: 28, cost: 11.15, min: 24, max: 34 }
+  ];
+  const selected = pricingProducts[state.pricingProduct || 0];
+  const desiredMargin = state.desiredMargin || 65;
+  const suggested = selected.cost / (1 - desiredMargin / 100);
+  const currentMargin = (1 - selected.cost / selected.price) * 100;
+  const rangePos = Math.min(100, Math.max(0, (suggested - selected.min) / (selected.max - selected.min) * 100));
+  const currentPos = Math.min(100, Math.max(0, (selected.price - selected.min) / (selected.max - selected.min) * 100));
+  const history = D.analitica.historico.map((m) => ({ ...m, mes: m.mes.replace("/26", "/2026").replace("/27", "/2027").toUpperCase() }));
+  const gainsLosses = [
+    ["Recompra e ticket", "quem voltou comprou mais vezes e gastou mais", 412],
+    ["Mix com Kit 4", "o kit puxou o ticket médio para cima", 286],
+    ["Sobra de produção", "90 brownies produzidos e não vendidos", -237.15],
+    ["Entrega cara em região distante", "Vila Nova e Jardim das Flores", -148],
+    ["Descontos sem regra", "desconto combinado direto no WhatsApp", -96],
+    ["Ingrediente parado", "estoque vencendo sem uso na produção", -74]
+  ];
+  const suppliers = [
+    ["Caixa personalizada para brownie", "Comprar agora", "green", 2.40, 2.85, "mínimo 100 unidades", "estoque 2 fornadas", 96, "Mesmo com frete, o custo entregue cai e o estoque atual não cobre o próximo ciclo."],
+    ["Chocolate 70% sem adição de açúcar", "Comprar com cautela", "amber", 61.30, 64, "mínimo 2 unidades", "estoque 1 fornada", 58, "A economia existe, mas a validade precisa cobrir o consumo previsto."],
+    ["Pote de vidro 150 ml", "Esperar", "gray", 1.59, 1.50, "mínimo 120 unidades", "estoque 5 fornadas", 9, "O frete quase apaga a vantagem e o estoque ainda cobre a demanda."]
+  ];
+  const topClients = [
+    ["Cliente simulada 014", "Fiel", "green", "Centro", 486, 9, 54, "fiel, recompra a cada 9 dias"],
+    ["Cliente simulada 027", "Família", "terra", "Jardim Europa", 431, 8, 53.88, "compra Kit 4 para a família"],
+    ["Cliente simulada 003", "Alta margem", "amber", "Cidade Jardim", 389, 7, 55.57, "alta margem e retirada no local"],
+    ["Cliente simulada 041", "Esfriando", "red", "Parque Novo Mundo", 318, 6, 53, "esfriando, sem compra há 24 dias"]
+  ];
+  const actionPlan = D.analitica.plano_acao;
+  const section = (num, title, intro, content) => `<section class="intel-section"><header><span class="intel-num">${num}</span><div><h2>${title}</h2><p>${intro}</p></div></header>${content}</section>`;
+  return copilotShell("inteligencia", "", "Inteligência", "Meta, precificação, compras, histórico e plano do próximo mês. O agente não atende só pedidos: ele ajuda a decidir onde está o lucro.", `
+  <div class="intel-stack">
+    ${section(1, "Meta, margem e caminho para bater", "Ajuste as metas e veja o que precisa acontecer em pedidos, fornadas e capacidade. Os cálculos usam as regras da doceria, não estimativa de linguagem.", `
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Suas metas do mês</h3><p>Edite os campos e o caminho se recalcula</p></div></div>
+        <div class="goal-form">
+          <label><span>Meta de faturamento</span><span class="input-wrap"><input type="number" min="0" step="100" value="${goal.revenue}" data-goal="revenue"><small>R$</small></span></label>
+          <label><span>Meta de margem</span><span class="input-wrap"><input type="number" min="1" max="95" step="1" value="${goal.margin}" data-goal="margin"><small>%</small></span></label>
+          <label><span>Ticket médio esperado</span><span class="input-wrap"><input type="number" min="1" step="1" value="${goal.ticket}" data-goal="ticket"><small>R$</small></span></label>
+          <label><span>Fornadas no mês</span><span class="input-wrap"><input type="number" min="1" step="1" value="${goal.batches}" data-goal="batches"><small>un</small></span></label>
+        </div>
+        <div class="progress-row"><span>Janeiro fechou em R$ 4.390</span><strong>${pct(4390 / goal.revenue * 100)} da meta</strong></div>
+        <div class="progress"><i style="width:${Math.min(100, 4390 / goal.revenue * 100)}%"></i></div>
+        <p class="note">Base simulada: R$ 4.390 de faturamento, 108 pedidos aprovados, R$ 2.834,29 de resultado e margem de 64,6%.</p>
+      </article>
+      <div class="metrics metrics-copilot" style="margin-top:20px">
+        ${metric("Falta vender", money(missing), `para chegar a ${money(goal.revenue)}`)}
+        ${metric("Pedidos a mais", extraOrders, `ticket de ${money(goal.ticket)}`)}
+        ${metric("Pedidos por fornada", perBatch, `${totalOrders} pedidos em ${goal.batches} fornadas`)}
+        ${metric("Resultado na meta", money(resultAtGoal), `com margem de ${pct(goal.margin)}`)}
       </div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("02 · Histórico")}<h3>O mês dentro da tendência</h3><p>Seis meses simulados de faturamento e margem, com leitura curta de cada período.</p>
-      ${comboChart(D.analitica.historico)}
-      <div style="margin-top:24px">${table([{ label: "Mês" }, { label: "Faturamento", num: true }, { label: "Resultado", num: true }, { label: "Margem", num: true }, { label: "Leitura" }], history.map((m, i) => [m.mes, money(m.faturamento), money(m.resultado), pct(m.margem), ["Base ainda pequena, margem em construção.", "Mix melhorou com kits.", "Dezembro vendeu bem, mas a sobra pesou.", "Melhor margem da série, com sexta dominante."][i]]))}</div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("03 · Ganhos e perdas")}<h3>De onde veio e onde vazou</h3><p>Fechamento simulado para enxergar o resultado sem maquiagem.</p>
-      <div class="split-list">
-        <div><h3 style="font-size:1.35rem;margin-bottom:8px">Ganhos</h3><ul class="money-list">${D.analitica.ganhos_perdas.filter((i) => i.tipo === "ganho").map((i) => `<li><span>${i.rotulo}</span><strong class="positive">+ ${money(i.valor)}</strong></li>`).join("")}</ul></div>
-        <div><h3 style="font-size:1.35rem;margin-bottom:8px">Perdas</h3><ul class="money-list">${D.analitica.ganhos_perdas.filter((i) => i.tipo === "perda").map((i) => `<li><span>${i.rotulo}</span><strong class="negative">− ${money(Math.abs(i.valor))}</strong></li>`).join("")}</ul></div>
-      </div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("04 · Precificação com mercado")}<h3>Preço com custo, margem e mercado</h3><p>Faixas de mercado simuladas para demonstração. Na versão real, cada preço comparável guarda fonte e data da coleta.</p>
-      <div style="margin-top:24px">${table([{ label: "Produto" }, { label: "Preço atual", num: true }, { label: "Faixa de mercado", num: true }, { label: "Custo total", num: true }, { label: "Margem", num: true }, { label: "Recomendação" }], pricing)}</div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("05 · Caçador de fornecedores")}<h3>Comprar melhor sem prender caixa</h3><p>Ofertas simuladas comparadas pelo custo entregue: preço, frete, quantidade mínima, estoque e validade. A dona aprova antes de comprar.</p>
-      <div style="margin-top:24px">${table([{ label: "Item" }, { label: "Fornecedor monitorado" }, { label: "Custo hoje", num: true }, { label: "Custo entregue", num: true }, { label: "Economia", num: true }, { label: "Decisão" }], suppliers)}</div>
-      <div class="stack" style="margin-top:18px">${D.analitica.fornecedores.map((f) => `<div class="alert-box ${f.decisao === "Comprar agora" ? "green" : ""}"><span>◇</span><div><strong>${f.item}</strong><p>${f.motivo} Estoque atual dura ${f.estoque_dura}; mínimo de ${f.minimo}.</p></div></div>`).join("")}</div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("06 · Clientes que mais compraram")}<h3>Relacionamento com sinal, não com chute</h3><p>Ranking simulado por gasto, pedidos, ticket e próxima ação.</p>
-      <div style="margin-top:24px">${table([{ label: "Cliente" }, { label: "Gasto", num: true }, { label: "Pedidos", num: true }, { label: "Ticket", num: true }, { label: "Sinal" }], customers)}</div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("07 · Plano de ação")}<h3>Próximos 30, 60 e 90 dias</h3><p>Plano priorizado por impacto, esforço e risco, com indicador para saber se funcionou.</p>
-      <div class="plan-grid">
-        <div class="plan-card"><h3>30 dias</h3><ul><li>Vender sobra prevista com reserva.</li><li>Pedido mínimo na região cara.</li><li>Trocar embalagem pelo fornecedor monitorado.</li></ul></div>
-        <div class="plan-card"><h3>60 dias</h3><ul><li>Combo de terça com geleia.</li><li>Reativar clientes em risco com consentimento.</li><li>Testar Kit café a ${money(41)}.</li></ul></div>
-        <div class="plan-card"><h3>90 dias</h3><ul><li>Edição limitada mensal.</li><li>Kit café para escritórios.</li><li>Revisar meta com capacidade real.</li></ul></div>
-      </div>
-    </article>
-
-    <article class="card intel-block">
-      ${eyebrow("08 · Ideias fora da caixa")}<h3>Para sair do óbvio sem perder margem</h3><p>Ideias simuladas para testar em pequena escala, sempre medindo sobra, tempo e recompra.</p>
-      <div class="idea-grid">${[["Clube de assinatura", "Kit mensal com sabor escolhido e janela de encomenda."], ["Brownie de colher", "Edição limitada para aproveitar sobra planejada."], ["Kit de aniversário", "Caixa presenteável com cartão e reserva antecipada."], ["Parceria com cafés", "Degustação guiada para clientes novas da região."], ["Degustação guiada", "1+1 com história dos sabores e foto real."], ["Edição limitada mensal", "Um sabor por mês, produção curta e urgência real."]].map(([t, d]) => `<article class="card idea-card"><h4>${t}</h4><p>${d}</p></article>`).join("")}</div>
-    </article>
+      <article class="capacity-card">
+        <h3>A meta não cabe na capacidade</h3><p>Capacidade simulada: 128 pedidos no mês</p>
+        <p class="capacity-alert">⚠ A meta exige <strong>${totalOrders} pedidos</strong> e a capacidade é de 128. Com o ticket de ${money(goal.ticket)}, o teto da capacidade é R$ 5.248.</p>
+        <span class="capacity-label">Três caminhos</span>
+        <ul><li><strong>Fornada extra:</strong> acrescentar 2 fornada(s) ao mês para absorver ${Math.max(0, totalOrders - 128)} pedidos.</li><li><strong>Ticket maior:</strong> subir o ticket para R$ 46,88 mantendo 128 pedidos.</li><li><strong>Mix mais lucrativo:</strong> priorizar Kit 4 e Kit café, que sustentam margem maior por pedido.</li></ul>
+      </article>`)}
+    ${section(2, "Histórico e fechamento do mês", "Seis meses simulados de faturamento e margem, e o que realmente empurrou o resultado para cima ou para baixo.", `
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Seis meses de operação</h3><p>Barras: faturamento · linha dourada: margem</p></div></div>
+        ${comboChart(history)}
+        <div class="chart-stats"><div><span>Receita</span><strong>+63,8%</strong></div><div><span>Margem</span><strong>+8,3 p.p.</strong></div><div><span>Lucro</span><strong>R$ 1.509 → R$ 2.834</strong></div></div>
+      </article>
+      <article class="card panel" style="margin-top:20px">
+        <div class="panel-head"><div><h3>O que ganhou e o que perdeu</h3><p>Efeito de cada fator no resultado do mês</p></div></div>
+        <ul class="gain-loss-list">${gainsLosses.map(([label, detail, value]) => `<li><div><strong>${label}</strong><p>${detail}</p></div><span class="${value >= 0 ? "positive" : "negative"}">${value >= 0 ? "+" : "−"}${money(Math.abs(value))}</span></li>`).join("")}</ul>
+        <div class="factor-total"><span>Saldo dos fatores</span><strong>+R$ 142,85</strong></div>
+        <p class="reading">Crescer receita não basta: <strong>margem, pedidos e resultado precisam crescer juntos.</strong> O mês só melhorou porque a margem subiu — parte do ganho foi consumida por sobra, entrega longa e desconto sem regra.</p>
+      </article>`)}
+    ${section(3, "Custo, margem, lucro e preço de mercado", "Escolha o produto e mova a margem desejada. O cálculo é sempre custo total e regra de margem — a IA só explica o resultado.", `
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Produto e margem desejada</h3></div></div>
+        <div class="pricing-pills">${pricingProducts.map((p, i) => `<button type="button" class="${i === (state.pricingProduct || 0) ? "active" : ""}" data-pricing-product="${i}">${p.name}</button>`).join("")}</div>
+        <div class="margin-slider-head"><span>Margem desejada</span><strong>${desiredMargin}%</strong></div>
+        <input class="margin-range" type="range" min="30" max="85" step="1" value="${desiredMargin}" data-desired-margin aria-label="Margem desejada">
+        <div class="range-labels"><span>30%</span><span>65% padrão</span><span>85%</span></div>
+        <div class="pricing-rows">
+          <div><span>Custo total simulado</span><strong>${money(selected.cost)}</strong></div>
+          <div><span>Preço atual</span><strong>${money(selected.price)} <small>· ${pct(currentMargin)}</small></strong></div>
+          <div class="highlight"><span>Preço para ${desiredMargin}% de margem</span><strong>${money(suggested)}</strong></div>
+          <div><span>Lucro por unidade nesse preço</span><strong>${money(suggested - selected.cost)}</strong></div>
+          <div><span>Diferença para o preço de hoje</span><strong class="${suggested >= selected.price ? "negative" : "positive"}">${suggested >= selected.price ? "+" : "−"}${money(Math.abs(suggested - selected.price))}</strong></div>
+        </div>
+      </article>
+      <article class="card panel" style="margin-top:20px">
+        <div class="panel-head"><div><h3>Faixa de mercado simulada</h3><p>${money(selected.min)} a ${money(selected.max)}</p></div></div>
+        <div class="market-range"><span class="range-track"></span><span class="range-dot suggested" style="left:${rangePos}%"></span><span class="range-dot current" style="left:${currentPos}%"></span></div>
+        <div class="range-labels"><span>${money(selected.min)}</span><span>${money(selected.max)}</span></div>
+        <div class="market-tags">${status("Dentro da faixa de mercado", "green")}${status("Preço atual", "gray")}${status(`Preço para ${desiredMargin}%`, "terra")}</div>
+        <p class="reading">O ajuste de margem tende a vir do custo, não só do preço de venda.</p>
+        <div class="market-note">O preço necessário para ${desiredMargin}% fica dentro da faixa simulada — o reajuste é viável sem sair do mercado.</div>
+      </article>
+      <div class="consent-note">ⓘ Preços de mercado aqui são simulação. Na versão real, cada faixa precisa de <strong>fonte e data da coleta</strong> antes de aparecer para a dona.</div>`)}
+    ${section(4, "Comprar melhor sem prender caixa", "Na versão real, o agente monitora lojas de confeitaria, embalagens, atacadistas e marketplaces, cruzando preço, frete, quantidade mínima, prazo, validade, estoque atual e consumo previsto.", `
+      <div class="supplier-rules"><p>◎ Cada indicação real precisa mostrar loja, link, fonte e data da coleta.</p><p>♢ A dona aprova antes de comprar. O agente nunca compra sozinho.</p></div>
+      <div class="grid-2 supplier-grid">${suppliers.map(([name, decision, tone, delivered, today, minimum, stock, saving, reason]) => `<article class="card supplier-card">
+        <div class="supplier-top"><h3>${name}</h3>${status(decision, tone)}</div>
+        <div class="delivered-cost"><span>Custo entregue</span><strong>${money(delivered)}</strong><small>hoje ${money(today)}</small></div>
+        <div class="supplier-meta"><span>${minimum}</span><span>${stock}</span></div>
+        <p class="saving">● economia estimada: R$ ${saving} por mês</p>
+        <p class="muted">${reason}</p>
+        <button class="btn btn-secondary" type="button" data-demo-action="Compra registrada para revisão. O agente nunca compra sozinho.">Revisar e aprovar</button>
+      </article>`).join("")}</div>`)}
+    ${section(5, "Quem mais comprou e quem esfriou", "Identificadores simulados. Na versão real, só entram clientes com conversa autorizada no WhatsApp.", `
+      <div class="grid-2">${topClients.map(([name, tag, tone, region, spend, orders, ticket, signal]) => `<article class="card top-client"><div class="client-top"><div><h3>${name}</h3><p>${region}</p></div>${status(tag, tone)}</div><p class="top-spend">${money(spend)}</p><p class="muted">em ${orders} pedidos · ticket ${money(ticket)}</p><p class="client-signal">${signal}</p></article>`).join("")}</div>`)}
+    ${section(6, "Plano de ação do próximo mês", "Priorizado por impacto. Toque em uma ação para colocá-la no seu plano.", `
+      <div class="action-list">${actionPlan.map((a, i) => `<button type="button" class="card action-row" data-demo-action="Ação colocada no plano simulado."><span class="action-num">${i + 1}</span><span><strong>${a.acao}</strong><span class="action-tags">${status(a.impacto, "green")}${status(`Esforço ${a.esforco.toLowerCase()}`, "gray")}${status(a.prazo, "gray")}</span></span></button>`).join("")}</div>
+      <p class="note">Nenhuma ação no plano ainda.</p>
+      <div class="idea-grid" style="margin-top:24px">${[["Clube de assinatura", "Kit mensal com sabor escolhido e janela de encomenda."], ["Brownie de colher", "Edição limitada para aproveitar sobra planejada."], ["Kit de aniversário", "Caixa presenteável com cartão e reserva antecipada."], ["Parceria com cafés", "Degustação guiada para clientes novas da região."], ["Degustação guiada", "1+1 com história dos sabores e foto real."], ["Edição limitada mensal", "Um sabor por mês, produção curta e urgência real."]].map(([t, d]) => `<article class="card idea-card"><h4>${t}</h4><p>${d}</p></article>`).join("")}</div>`)}
   </div>`);
+}
+function bindIntelligence() {
+  document.querySelectorAll("[data-goal]").forEach((input) => input.addEventListener("change", () => {
+    state.goal = state.goal || { revenue: 6000, margin: 65, ticket: 41, batches: 8 };
+    state.goal[input.dataset.goal] = Math.max(1, Number(input.value) || 1);
+    render();
+  }));
+  document.querySelectorAll("[data-pricing-product]").forEach((b) => b.addEventListener("click", () => { state.pricingProduct = Number(b.dataset.pricingProduct); render(); }));
+  document.querySelectorAll("[data-desired-margin]").forEach((input) => input.addEventListener("change", () => { state.desiredMargin = Number(input.value); render(); }));
 }
 
 function route() {
@@ -619,8 +724,13 @@ function route() {
     html = (pages[page] || overviewPage)();
   } else { html = homePage(); }
   app.innerHTML = html;
+  document.body.classList.toggle("is-copilot", nav === "copiloto");
+  const copilotPill = document.getElementById("copilot-top-pill");
+  const clientLink = document.querySelector(".client-top-link");
+  if (copilotPill) copilotPill.hidden = nav !== "copiloto";
+  if (clientLink) clientLink.hidden = nav !== "copiloto";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === nav));
-  bindClient(); bindOrders(); bindCadastros(); bindDemoActions();
+  bindClient(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("hashchange", route);
