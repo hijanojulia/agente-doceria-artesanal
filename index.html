@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agente para Doceria Artesanal</title>
+  <meta name="description" content="Estudo de agente de encomendas e operação para doceria artesanal, com dados simulados.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <p class="selo">Estudo com dados simulados</p>
+      <h1>Agente para Doceria Artesanal</h1>
+      <p>Encomendas, produção, estoque, compras e relatório em um único fluxo.</p>
+    </div>
+    <nav class="abas" aria-label="Áreas do sistema">
+      <button id="aba-cliente" class="aba ativa" type="button">Área da cliente</button>
+      <button id="aba-dona" class="aba" type="button">Área da dona</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="area-cliente" class="area ativa">
+      <div class="cabecalho-secao">
+        <h2>Monte sua encomenda</h2>
+        <p>Fornadas de terça e sexta. O pedido só é confirmado depois da aprovação da dona.</p>
+      </div>
+
+      <div id="cardapio" class="grade-produtos"></div>
+
+      <section class="painel conversa">
+        <h3>Peça conversando</h3>
+        <p>Exemplo: “Quero 1 kit 4 com 3 intenso e 1 castanhas para sexta”.</p>
+        <label for="mensagem-cliente">Sua mensagem</label>
+        <textarea id="mensagem-cliente" rows="4" placeholder="Escreva seu pedido aqui"></textarea>
+        <button id="enviar-pedido" class="botao-principal" type="button">Montar pedido</button>
+        <div id="resposta-agente" class="resposta" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section id="area-dona" class="area">
+      <div class="cabecalho-secao">
+        <h2>Painel da dona</h2>
+        <p>Visão privada simulada: pedidos pendentes, produção, estoque, compras e resultado do mês.</p>
+      </div>
+
+      <div id="resumo-mes" class="grade-resumo"></div>
+
+      <section class="painel">
+        <h3>Pedidos aguardando aprovação</h3>
+        <div id="pedidos-pendentes"></div>
+      </section>
+
+      <section class="painel">
+        <h3>Alertas de estoque</h3>
+        <div id="alertas-estoque"></div>
+      </section>
+
+      <section class="painel">
+        <h3>Produção e compras da próxima fornada simulada</h3>
+        <div id="producao-compras"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>Projeto de estudo de Júlia Hijano. Todos os pedidos, custos, estoques e resultados exibidos são simulados.</p>
+  </footer>
+
+  <script src="dados.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
