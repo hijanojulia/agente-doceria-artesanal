@@ -32,6 +32,9 @@ const state = {
   realOrders: null,
   realOrdersLoading: false,
   realOrdersError: "",
+  productionPlan: null,
+  productionLoading: false,
+  productionError: "",
   demoMode: sessionStorage.getItem("agente-doceria-demo") === "1",
   orders: [
     { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
@@ -474,7 +477,7 @@ async function decideRealOrder(id, statusPedido) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) { toast(data.mensagem || "Não consegui atualizar o pedido."); return; }
   toast(statusPedido === "aprovado" ? "Pedido aprovado e salvo." : "Pedido recusado e salvo.");
-  state.realOrders = null;
+  state.realOrders = null; state.productionPlan = null;
   loadRealOrders();
 }
 
@@ -668,6 +671,55 @@ function bindDemoActions() {
   document.querySelectorAll("[data-demo-action]").forEach((b) => b.addEventListener("click", () => toast(b.dataset.demoAction)));
 }
 
+async function loadProductionPlan() {
+  const token = sessionStorage.getItem("agente-doceria-owner-token");
+  if (!token || state.productionLoading) return;
+  state.productionLoading = true; state.productionError = "";
+  try {
+    const response = await fetch(`${API_BASE}/copiloto/producao`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.mensagem || "Não consegui calcular a produção.");
+    state.productionPlan = data;
+  } catch (error) {
+    state.productionError = error.message || "Não consegui calcular a produção.";
+  } finally {
+    state.productionLoading = false;
+    if (location.hash.startsWith("#/copiloto/producao")) render();
+  }
+}
+function bindProduction() {
+  if (state.ownerSummary && state.productionPlan === null && !state.productionLoading && location.hash.startsWith("#/copiloto/producao")) loadProductionPlan();
+}
+function realProductionSection() {
+  if (!state.ownerSummary) return `${ownerAccessCard()}<article class="card panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Produção dos pedidos aprovados</h3><p>Conecte seu token para calcular formas, sobra, horas e compras a partir do banco.</p></div>${status("Token necessário", "amber")}</div></article>`;
+  if (state.productionError) return `<article class="card panel" style="margin-bottom:18px"><h3>Produção dos pedidos aprovados</h3><p class="owner-access-error">${esc(state.productionError)}</p></article>`;
+  if (!state.productionPlan) return `<article class="card panel" style="margin-bottom:18px"><h3>Produção dos pedidos aprovados</h3><p class="muted">Calculando a partir dos pedidos salvos…</p></article>`;
+  const fornadas = state.productionPlan.fornadas || [];
+  if (!fornadas.length) return `<article class="card panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Produção dos pedidos aprovados</h3><p>Nenhum pedido aprovado no banco ainda.</p></div>${status("0 aprovados", "amber")}</div></article>`;
+  return fornadas.map((f) => {
+    const formas = (lista) => lista.length ? lista.map((forma) => `${forma.quantidade} × ${forma.nome}`).join(" + ") : "sem forma";
+    const compras = (f.compras || []).filter((item) => item.pacotes_comprar > 0);
+    return `<article class="card panel" style="margin-bottom:18px">
+      <div class="panel-head"><div><h3>Produção dos pedidos aprovados</h3><p>Fornada ${esc(f.data_fornada || "sem data")} · ${f.pedidos_aprovados} pedido(s) · receita aprovada ${money(f.receita_aprovada)}</p></div>${status("Banco real", "green")}</div>
+      <div class="plan-metrics">
+        <div><span>Demanda</span><strong>${f.demanda.intenso + f.demanda.castanhas}</strong><p>${f.demanda.intenso} Intenso · ${f.demanda.castanhas} Castanhas · ${f.demanda.geleia} geleia(s)</p></div>
+        <div><span>Produção</span><strong>${f.producao.brownies_produzidos}</strong><p>brownies em ${f.producao.total_formas} forma(s)</p></div>
+        <div><span>Sobra</span><strong>${f.producao.sobra_brownies}</strong><p>${String(f.producao.sobra_percentual).replace(".", ",")}% da produção</p></div>
+        <div><span>Trabalho</span><strong>${String(f.producao.horas_trabalho).replace(".", ",")} h</strong><p>forno sequencial ${f.producao.minutos_forno_sequencial} min</p></div>
+      </div>
+      <div class="form-rows">
+        <div><span class="form-icon">▭</span><div><strong>Intenso</strong><p>${esc(formas(f.producao.intenso.formas))}</p></div><strong>${f.producao.intenso.produzido} un</strong></div>
+        <div><span class="form-icon">▭</span><div><strong>Castanhas</strong><p>${esc(formas(f.producao.castanhas.formas))}</p></div><strong>${f.producao.castanhas.produzido} un</strong></div>
+      </div>
+      <h3 style="margin-top:24px">Decisões para a dona</h3>
+      <div class="stack">${(f.decisoes || []).map((d) => `<div class="alert-box ${d.tipo === "capacidade" ? "green" : ""}"><span>◉</span><div><strong>${esc(d.titulo)}</strong><p>${esc(d.detalhe)}</p></div></div>`).join("")}</div>
+      <h3 style="margin-top:24px">Lista de compras calculada</h3>
+      ${compras.length ? `<ul class="shopping-list">${compras.map((item) => `<li><div><strong>${esc(item.nome)}</strong><p>Comprar ${item.pacotes_comprar} pacote(s) · precisa ${item.necessario} ${esc(item.unidade)} · estoque simulado ${item.estoque_atual} ${esc(item.unidade)}</p></div><span>${money(item.custo_compra)}</span></li>`).join("")}</ul><div class="shopping-total"><div><span>Total estimado da compra</span><p>preços e estoque ainda simulados</p></div><strong>${money(f.custo_total_compras)}</strong></div>` : `<p class="muted">O estoque simulado cobre esta produção. Nada para comprar agora.</p>`}
+      <p class="muted small" style="margin-top:14px">${esc(f.aviso)}</p>
+    </article>`;
+  }).join("");
+}
+
 function productionPage() {
   const shopping = [
     ["Castanhas-do-pará", "1 pacote 500 g · abaixo do mínimo", 46],
@@ -685,6 +737,7 @@ function productionPage() {
     ["Frutas vermelhas", "1 / mín 1 kg", 72, "gold"]
   ];
   return copilotShell("producao", "", "Produção e compras", "A demanda aprovada vira forma, tempo e lista de compras. É aqui que a capacidade real da dona aparece antes de aceitar mais pedidos.", `
+    ${realProductionSection()}
     <div class="metrics metrics-copilot">
       ${metric("Fornada", "29/01", "sexta-feira")}
       ${metric("Brownies a produzir", "56", "em 3 formas", "terra-value")}
@@ -1022,7 +1075,7 @@ function route() {
   if (copilotPill) copilotPill.hidden = nav !== "copiloto";
   if (clientLink) clientLink.hidden = nav !== "copiloto";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === nav));
-  bindClient(); bindDemoMode(); bindOwnerAccess(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
+  bindClient(); bindDemoMode(); bindOwnerAccess(); bindOrders(); bindProduction(); bindCadastros(); bindIntelligence(); bindDemoActions();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("hashchange", route);
