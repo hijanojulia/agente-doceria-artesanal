@@ -11,8 +11,7 @@ import { normalizarTexto } from "./interpretacao.js";
 // produto precisa existir e estar ativo, quantidade precisa ser válida,
 // sabores precisam fechar e o total é recalculado pelo catálogo.
 //
-// Nesta primeira versão local não há banco de dados. O retorno é um pedido
-// simulado aguardando aprovação e nada é gravado de verdade.
+// A gravação no D1 acontece na camada HTTP quando o banco está vinculado.
 
 export class ErroPedido extends Error {
   constructor(status, codigo, mensagem) {
@@ -69,6 +68,12 @@ function validarSabores(produtoId, quantidade, item) {
   }
 
   return null;
+}
+
+function textoLimitado(valor, maximo) {
+  if (typeof valor !== "string") return null;
+  const texto = valor.trim();
+  return texto ? texto.slice(0, maximo) : null;
 }
 
 function contemAlergiaOuRestricao(texto) {
@@ -168,7 +173,7 @@ export function validarPedidoEstruturado(corpo) {
   }
 
   const agora = new Date();
-  const id = `SIM-${agora.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${Math.random()
+  const id = `PED-${agora.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${Math.random()
     .toString(36)
     .slice(2, 8)
     .toUpperCase()}`;
@@ -177,17 +182,18 @@ export function validarPedidoEstruturado(corpo) {
     pedido_id: id,
     status: "aguardando_aprovacao",
     cliente: {
-      nome: cliente.nome.trim(),
-      contato: cliente.contato.trim(),
+      nome: cliente.nome.trim().slice(0, 120),
+      contato: cliente.contato.trim().slice(0, 120),
     },
     itens,
     total,
-    data_fornada: typeof corpo.data_fornada === "string" ? corpo.data_fornada : null,
-    tipo_entrega: typeof corpo.tipo_entrega === "string" ? corpo.tipo_entrega : null,
-    observacoes: typeof corpo.observacoes === "string" ? corpo.observacoes : null,
+    data_fornada: textoLimitado(corpo.data_fornada, 20),
+    tipo_entrega: ["retirada", "entrega"].includes(corpo.tipo_entrega) ? corpo.tipo_entrega : "retirada",
+    endereco_entrega: textoLimitado(corpo.endereco_entrega, 240),
+    observacoes: textoLimitado(corpo.observacoes, 500),
     criado_em: agora.toISOString(),
-    persistencia: "nao_gravado_versao_local_simulada",
-    aviso:
-      "Pedido simulado aguardando aprovação da dona. Nesta versão local ele ainda não é gravado em banco de dados.",
+    atualizado_em: agora.toISOString(),
+    persistencia: "aguardando_gravacao",
+    aviso: "Pedido aguardando aprovação da dona.",
   };
 }
