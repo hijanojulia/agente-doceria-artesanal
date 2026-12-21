@@ -1,6 +1,7 @@
 import { listarCatalogoPublico } from "./catalogo.js";
 import { interpretarMensagem } from "./interpretacao.js";
 import { ErroPedido, validarPedidoEstruturado } from "./pedidos.js";
+import { planejarProducao } from "./producao.js";
 
 // Backend seguro do Agente para Doceria Artesanal.
 //
@@ -311,6 +312,14 @@ export async function handleRequest(request, env = {}) {
         persistencia_real: Boolean(env.DB),
         pedidos: await listarPedidos(env),
       });
+    }
+
+    if (caminho === "/copiloto/producao") {
+      if (request.method !== "GET") return responderJson(request, { erro: "metodo_nao_permitido" }, 405, { Allow: "GET, OPTIONS" });
+      const autorizacao = autorizarCopiloto(request, env);
+      if (!autorizacao.ok) return autorizacao.resposta;
+      const pedidos = await listarPedidos(env);
+      return responderJson(request, planejarProducao(pedidos.filter((pedido) => pedido.status === "aprovado")));
     }
 
     const statusPedido = caminho.match(/^\/copiloto\/pedidos\/([^/]+)\/status$/);
