@@ -2,7 +2,7 @@
 
 Eu construí esta primeira versão do backend para tirar as regras do navegador e preparar o sistema para funcionar de verdade, sem expor chave, custo, margem ou receita para a cliente.
 
-O backend está publicado como Cloudflare Worker em https://agente-doceria-api.hijanojulia701.workers.dev/ e trabalha com dados simulados. Ele ainda não grava pedido real nem está ligado ao Databricks. O Gemini entra somente quando eu configuro `GEMINI_API_KEY` como Secret; sem a chave, ou se a IA falhar, as regras determinísticas continuam atendendo.
+O backend está publicado como Cloudflare Worker em https://agente-doceria-api.hijanojulia701.workers.dev/ e trabalha com dados simulados. Ele ainda não grava pedido real nem está ligado ao Databricks. O Gemini já está conectado com `GEMINI_API_KEY` guardada como Secret; se a IA falhar, as regras determinísticas continuam atendendo.
 
 ## Arquitetura que eu escolhi
 
@@ -52,7 +52,7 @@ Retorna somente produtos ativos, descrições públicas e preços de venda. Não
 
 ### `POST /mensagem`
 
-Recebe uma mensagem da cliente. Com `GEMINI_API_KEY` configurada, o Gemini interpreta a linguagem e devolve uma sugestão estruturada; o backend valida produto, sabores e quantidade e calcula preço e total pelo catálogo. Sem chave ou em falha da IA, usa as regras determinísticas como reserva. Alergia é barrada pelas regras antes da IA.
+Recebe uma mensagem da cliente. As regras resolvem pedidos claros. Quando a linguagem é informal ou ambígua, o Gemini interpreta e devolve uma sugestão estruturada; o backend valida produto, sabores e quantidade e calcula preço e total pelo catálogo. Em falha da IA, usa as regras determinísticas como reserva. Alergia é barrada pelas regras antes da IA.
 
 Exemplo:
 
@@ -105,7 +105,7 @@ O resumo atual usa os dados simulados de janeiro de 2027: 108 pedidos aprovados,
 
 - CORS restrito ao meu GitHub Pages e a `localhost`/`127.0.0.1` para teste local.
 - Nenhuma chave real está no código, neste README ou no `wrangler.toml`.
-- `OWNER_TOKEN` já foi configurado por mim como Secret. `GEMINI_API_KEY` também será configurada por mim como Secret, nunca pelo chat, código ou repositório.
+- `OWNER_TOKEN` já foi configurado por mim como Secret. `GEMINI_API_KEY` foi configurada por mim como Secret, nunca pelo chat, código ou repositório.
 - A IA fica atrás do backend. Ela ajuda a interpretar linguagem natural, mas a saída estruturada dela é validada pelas regras antes de montar ou aceitar qualquer pedido.
 - A área privada ainda é um contrato inicial. Login próprio da dona, sessões, permissões e persistência real entram antes de qualquer dado privado de verdade ser usado.
 
@@ -129,7 +129,7 @@ A versão publicada usa o arquivo `worker-bundle.js` no editor da Cloudflare. At
 
 ## O que ainda não está conectado
 
-- IA conversacional: código do Gemini pronto; depende de eu configurar `GEMINI_API_KEY` como Secret para ativar.
+- IA conversacional: Gemini conectado e testado com linguagem informal, sempre validado pelas regras.
 - Persistência: pedidos ainda não são gravados em banco.
 - Databricks: ainda não lê nem escreve nas tabelas do schema `workspace.moria_agente`.
 - Front end: a área da cliente já chama catálogo e mensagem; o Copiloto demonstrativo continua simulado e o resumo privado exige meu token.
@@ -138,7 +138,7 @@ A versão publicada usa o arquivo `worker-bundle.js` no editor da Cloudflare. At
 
 ## Próximos passos
 
-1. Configurar `GEMINI_API_KEY` como Secret e testar mensagens livres contra as regras.
+1. Ampliar os testes de mensagens livres e conversas com várias etapas.
 2. Definir persistência real dos pedidos e aprovações.
 3. Ligar os dados simulados do Databricks por uma ponte segura e testar contra as regras.
 4. Criar login próprio do Copiloto antes de usar qualquer dado privado real.
