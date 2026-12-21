@@ -22,6 +22,9 @@ const state = {
   chat: [],
   chatSending: false,
   backendOnline: null,
+  ownerSummary: null,
+  ownerError: "",
+  ownerLoading: false,
   orders: [
     { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
     { id: "#1041", customer: "Elisa Martins", items: "1× Kit 4 brownies (2 Intenso + 2 Castanhas)", batch: "Sexta, 29/01/2027", delivery: "Retirada · Ateliê", date: "20/01 às 08:02", total: 59, cost: 13.81, margin: 76.6, status: "aguardando", note: "Cliente fiel; aguardando aprovação." },
@@ -303,10 +306,82 @@ function copilotShell(active, eye, title, intro, content) {
   </section>`;
 }
 
+function ownerAccessCard() {
+  const summary = state.ownerSummary;
+  if (summary) {
+    return `<article class="card panel owner-access">
+      <div class="panel-head"><div><h3>Acesso da dona conectado</h3><p>Resumo privado recebido do backend seguro. Os números continuam simulados nesta etapa.</p></div>${status("Token aceito", "green")}</div>
+      <div class="owner-summary-grid">
+        <div><span>Período</span><strong>${esc(summary.periodo)}</strong></div>
+        <div><span>Pedidos aprovados</span><strong>${esc(summary.pedidos_aprovados)}</strong></div>
+        <div><span>Faturamento</span><strong>${money(summary.faturamento)}</strong></div>
+        <div><span>Resultado</span><strong>${money(summary.resultado_operacional)}</strong></div>
+        <div><span>Margem</span><strong>${pct(summary.margem_percentual)}</strong></div>
+        <div><span>Ticket médio</span><strong>${money(summary.ticket_medio)}</strong></div>
+      </div>
+      <p class="muted small">${esc(summary.aviso || "Resumo simulado.")}</p>
+      <div class="card-actions"><button class="btn btn-secondary btn-small" type="button" id="owner-logout">Desconectar token desta aba</button></div>
+    </article>`;
+  }
+  return `<article class="card panel owner-access">
+    <div class="panel-head"><div><h3>Acesso privado da dona</h3><p>Cole seu token para consultar o resumo protegido no backend. Ele fica só nesta aba do navegador e nunca entra no código do site.</p></div>${status("Protegido", "amber")}</div>
+    <form class="owner-access-form" id="owner-access-form">
+      <label for="owner-token">Token da dona</label>
+      <div class="owner-access-row">
+        <input id="owner-token" type="password" autocomplete="current-password" placeholder="Cole seu token" aria-describedby="owner-access-help">
+        <button class="btn btn-primary btn-small" type="submit" ${state.ownerLoading ? "disabled" : ""}>${state.ownerLoading ? "Conferindo…" : "Conectar"}</button>
+      </div>
+      <p class="muted small" id="owner-access-help">Não compartilhe este token. Ao fechar a aba, ele sai da sessão.</p>
+      ${state.ownerError ? `<p class="owner-access-error" role="alert">${esc(state.ownerError)}</p>` : ""}
+    </form>
+  </article>`;
+}
+async function loadOwnerSummary(token) {
+  state.ownerLoading = true; state.ownerError = "";
+  try {
+    const response = await fetch(`${API_BASE}/copiloto/resumo`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.mensagem || "Token não aceito pelo backend.");
+    state.ownerSummary = data;
+    sessionStorage.setItem("agente-doceria-owner-token", token);
+  } catch (error) {
+    state.ownerSummary = null;
+    sessionStorage.removeItem("agente-doceria-owner-token");
+    state.ownerError = error.message || "Não consegui conectar ao backend agora.";
+  } finally {
+    state.ownerLoading = false;
+    if (location.hash.startsWith("#/copiloto")) render();
+  }
+}
+function bindOwnerAccess() {
+  const form = document.getElementById("owner-access-form");
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const token = document.getElementById("owner-token").value.trim();
+      if (!token) { state.ownerError = "Cole o token para conectar."; render(); return; }
+      loadOwnerSummary(token);
+      render();
+    });
+  }
+  const logout = document.getElementById("owner-logout");
+  if (logout) logout.addEventListener("click", () => {
+    sessionStorage.removeItem("agente-doceria-owner-token");
+    state.ownerSummary = null; state.ownerError = ""; render();
+  });
+  const saved = sessionStorage.getItem("agente-doceria-owner-token");
+  if (saved && !state.ownerSummary && !state.ownerLoading && location.hash.startsWith("#/copiloto")) {
+    loadOwnerSummary(saved);
+  }
+}
+
 function overviewPage() {
   const r = D.resultado_mensal;
   const waiting = state.orders.filter((o) => o.status === "aguardando");
   return copilotShell("visao-geral", "", "Visão geral", "Janeiro de 2027 fechado. Tudo o que aconteceu nas fornadas de terça e sexta, com o que merece sua decisão agora.", `
+    ${ownerAccessCard()}
     <div class="metrics metrics-copilot">
       ${metric("Faturamento", "R$ 4.390", "9 fornadas no mês")}
       ${metric("Pedidos aprovados", "108", "ticket médio de R$ 40,65")}
@@ -798,7 +873,7 @@ function route() {
   if (copilotPill) copilotPill.hidden = nav !== "copiloto";
   if (clientLink) clientLink.hidden = nav !== "copiloto";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === nav));
-  bindClient(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
+  bindClient(); bindOwnerAccess(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("hashchange", route);
