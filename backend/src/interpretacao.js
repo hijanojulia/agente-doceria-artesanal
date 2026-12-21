@@ -404,11 +404,12 @@ function validarSugestaoGemini(sugestao) {
 
 async function interpretarComGemini(mensagem, env) {
   const catalogo = listarCatalogoPublico().map(({ produto_id, nome, descricao }) => ({ produto_id, nome, descricao }));
-  const modelo = env.GEMINI_MODEL || MODELO_GEMINI_PADRAO;
+  const modelos = [...new Set([env.GEMINI_MODEL || MODELO_GEMINI_PADRAO, "gemini-2.5-flash"])];
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), 12000);
 
   try {
+    for (const modelo of modelos) {
     const resposta = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
       {
@@ -446,11 +447,15 @@ async function interpretarComGemini(mensagem, env) {
       },
     );
 
-    if (!resposta.ok) return null;
+    if (!resposta.ok) continue;
     const dados = await resposta.json();
-    const texto = dados?.candidates?.[0]?.content?.parts?.map((parte) => parte.text || "").join("").trim();
-    if (!texto) return null;
-    return validarSugestaoGemini(JSON.parse(texto));
+    const textoBruto = dados?.candidates?.[0]?.content?.parts?.map((parte) => parte.text || "").join("").trim();
+    if (!textoBruto) continue;
+    const texto = textoBruto.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const sugestao = validarSugestaoGemini(JSON.parse(texto));
+    if (sugestao) return sugestao;
+    }
+    return null;
   } catch {
     return null;
   } finally {
