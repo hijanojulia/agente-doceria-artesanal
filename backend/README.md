@@ -138,7 +138,7 @@ A versão publicada usa o arquivo `worker-bundle.js` no editor da Cloudflare. At
 
 ## Próximos passos
 
-1. Ampliar os testes de mensagens livres e conversas com várias etapas.
+1. Cadastrar formas, tempos, ficha técnica e estoque reais da dona.
 2. Definir persistência real dos pedidos e aprovações.
 3. Ligar os dados simulados do Databricks por uma ponte segura e testar contra as regras.
 4. Criar login próprio do Copiloto antes de usar qualquer dado privado real.
