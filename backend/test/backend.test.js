@@ -395,3 +395,19 @@ test("pedido é gravado no D1, listado para a dona e aprovado uma vez", async ()
   assert.equal((await aprovar()).status, 200);
   assert.equal((await aprovar()).status, 409);
 });
+
+
+test("produção usa pedidos aprovados e recomenda formas, compras e decisões", async () => {
+  const { planejarProducao } = await import("../src/producao.js");
+  const plano = planejarProducao([{
+    pedido_id: "PED-TESTE", status: "aprovado", total: 59, data_fornada: "2027-01-29",
+    itens: [{ produto_id: "KIT_4_BROWNIES", quantidade: 1, qtd_intenso: 3, qtd_castanhas: 1 }],
+  }]);
+  const fornada = plano.fornadas[0];
+  assert.equal(fornada.demanda.intenso, 3);
+  assert.equal(fornada.demanda.castanhas, 1);
+  assert.equal(fornada.producao.brownies_produzidos, 32);
+  assert.equal(fornada.producao.sobra_brownies, 28);
+  assert.ok(fornada.custo_total_compras > 0);
+  assert.ok(fornada.decisoes.some((decisao) => decisao.tipo === "sobra"));
+});
