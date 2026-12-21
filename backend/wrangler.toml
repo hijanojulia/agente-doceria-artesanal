@@ -1,0 +1,9 @@
+name = "agente-doceria-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Variáveis públicas podem ficar aqui. Segredos não.
+# OWNER_TOKEN e GEMINI_API_KEY serão configurados como Secrets na Cloudflare
+# pela Júlia, nunca neste arquivo, no GitHub ou no chat.
+[vars]
+MODO_SIMULADO = "true"
