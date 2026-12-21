@@ -408,6 +408,7 @@ async function interpretarComGemini(mensagem, env) {
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), 12000);
 
+  const diagnosticos = [];
   try {
     for (const modelo of modelos) {
     const resposta = await fetch(
@@ -440,24 +441,28 @@ async function interpretarComGemini(mensagem, env) {
           contents: [{ role: "user", parts: [{ text: mensagem }] }],
           generationConfig: {
             temperature: 0.1,
-            maxOutputTokens: 500,
+            maxOutputTokens: 2000,
+            thinkingConfig: { thinkingBudget: 0 },
             responseMimeType: "application/json",
           },
         }),
       },
     );
 
-    if (!resposta.ok) continue;
+    if (!resposta.ok) { diagnosticos.push(`${modelo}:http_${resposta.status}`); continue; }
     const dados = await resposta.json();
     const textoBruto = dados?.candidates?.[0]?.content?.parts?.map((parte) => parte.text || "").join("").trim();
-    if (!textoBruto) continue;
+    if (!textoBruto) { diagnosticos.push(`${modelo}:sem_texto`); continue; }
     const texto = textoBruto.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    const sugestao = validarSugestaoGemini(JSON.parse(texto));
-    if (sugestao) return sugestao;
+    let sugestao = null;
+    try { sugestao = validarSugestaoGemini(JSON.parse(texto)); } catch { diagnosticos.push(`${modelo}:json_invalido`); }
+    if (sugestao) return { sugestao, diagnosticos };
+    if (!diagnosticos.some((item) => item.startsWith(`${modelo}:`))) diagnosticos.push(`${modelo}:sugestao_invalida`);
     }
-    return null;
-  } catch {
-    return null;
+    return { sugestao: null, diagnosticos };
+  } catch (erro) {
+    diagnosticos.push(erro?.name === "AbortError" ? "timeout" : "erro_rede");
+    return { sugestao: null, diagnosticos };
   } finally {
     clearTimeout(temporizador);
   }
@@ -474,10 +479,11 @@ export async function interpretarMensagem(mensagem, env = {}) {
   }
 
   if (env.GEMINI_API_KEY) {
-    const sugestao = await interpretarComGemini(mensagem, env);
+    const { sugestao, diagnosticos } = await interpretarComGemini(mensagem, env);
     if (sugestao) {
       return { ...sugestao, ia_utilizada: true, origem_interpretacao: "gemini" };
     }
+    return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras", ia_diagnostico: diagnosticos };
   }
 
   return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras" };
