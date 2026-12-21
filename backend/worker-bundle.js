@@ -416,7 +416,7 @@ function interpretarMensagemRegras(mensagem) {
   };
 }
 
-const MODELO_GEMINI_PADRAO = "gemini-2.5-flash-lite";
+const MODELO_GEMINI_PADRAO = "gemini-3.5-flash-lite";
 
 function inteiroEntre(valor, minimo, maximo) {
   return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
@@ -493,7 +493,7 @@ function validarSugestaoGemini(sugestao) {
 
 async function interpretarComGemini(mensagem, env) {
   const catalogo = listarCatalogoPublico().map(({ produto_id, nome, descricao }) => ({ produto_id, nome, descricao }));
-  const modelos = [...new Set([env.GEMINI_MODEL || MODELO_GEMINI_PADRAO, "gemini-2.5-flash"])];
+  const modelos = [...new Set([env.GEMINI_MODEL || MODELO_GEMINI_PADRAO, "gemini-3.8-flash"])];
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), 12000);
 
@@ -936,7 +936,7 @@ async function handleRequest(request, env = {}) {
         modo: "simulado",
         ia_conectada: Boolean(env.GEMINI_API_KEY),
         persistencia_real: false,
-        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-2.5-flash-lite") : null,
+        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-3.5-flash-lite") : null,
       });
     }
 
