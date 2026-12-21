@@ -25,6 +25,13 @@ const state = {
   ownerSummary: null,
   ownerError: "",
   ownerLoading: false,
+  pendingOrder: null,
+  checkoutError: "",
+  checkoutSending: false,
+  savedOrder: null,
+  realOrders: null,
+  realOrdersLoading: false,
+  realOrdersError: "",
   demoMode: sessionStorage.getItem("agente-doceria-demo") === "1",
   orders: [
     { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
@@ -201,7 +208,21 @@ function clientPage() {
       <form class="chat-form" id="chat-form"><input id="chat-input" autocomplete="off" placeholder="Escreva sua mensagem…" aria-label="Escreva sua mensagem"><button class="send-btn" type="submit" aria-label="Enviar mensagem">➤</button></form>
       <div class="chat-tools"><span class="muted small">${state.backendOnline === false ? "Backend indisponível · resposta local de reserva" : "Conectado ao backend seguro · dados simulados"}</span><button class="link-btn" type="button" id="reset-chat">Reiniciar conversa</button></div>
     </article>
-  </section>`;
+  </section>
+      ${state.savedOrder ? `<article class="card checkout-card"><div class="panel-head"><div><h3>Pedido enviado para a dona</h3><p>Código ${esc(state.savedOrder.pedido_id)}. Ele está salvo e aguardando aprovação, ainda não é confirmação.</p></div>${status("Salvo", "green")}</div></article>` : state.pendingOrder ? `<article class="card checkout-card">
+        <div class="panel-head"><div><h3>Enviar para aprovação</h3><p>Confira os itens e deixe nome e contato. A dona aprova antes de qualquer confirmação.</p></div>${status(money(state.pendingOrder.total), "terra")}</div>
+        <form id="checkout-form" class="checkout-form">
+          <label>Nome<input name="nome" required minlength="2" autocomplete="name" placeholder="Seu nome"></label>
+          <label>Contato<input name="contato" required minlength="3" autocomplete="tel" placeholder="WhatsApp ou e-mail"></label>
+          <label>Data da fornada<input name="data_fornada" type="date"></label>
+          <label>Recebimento<select name="tipo_entrega"><option value="retirada">Retirada</option><option value="entrega">Entrega</option></select></label>
+          <label class="checkout-wide">Endereço, se for entrega<input name="endereco_entrega" autocomplete="street-address" placeholder="Rua, número e bairro"></label>
+          <label class="checkout-wide">Observações<textarea name="observacoes" rows="2" placeholder="Algum detalhe do pedido?"></textarea></label>
+          ${state.checkoutError ? `<p class="owner-access-error checkout-wide" role="alert">${esc(state.checkoutError)}</p>` : ""}
+          <button class="btn btn-primary checkout-wide" type="submit" ${state.checkoutSending ? "disabled" : ""}>${state.checkoutSending ? "Salvando…" : "Salvar e enviar para a dona"}</button>
+        </form>
+      </article>` : ""}
+`;
 }
 const nowTime = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const normalize = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -277,10 +298,13 @@ function backendChatAnswer(data) {
       ? ` (${entry.qtd_intenso || 0} Intenso + ${entry.qtd_castanhas || 0} Castanhas)` : "";
     return `${entry.quantidade} × ${entry.nome}${sabores}`;
   }).join(" · ");
+  state.pendingOrder = { itens: data.itens, total: Number(data.total || 0) };
+  state.savedOrder = null;
+  state.checkoutError = "";
   return {
     from: "agent",
-    text,
-    summary: { item, total: Number(data.total || 0), detail: "Pedido simulado montado pelo backend · retirada ou entrega a confirmar" },
+    text: `${text} Para salvar de verdade, preencha nome e contato logo abaixo.`,
+    summary: { item, total: Number(data.total || 0), detail: "Preencha nome e contato para enviar à dona" },
     time: nowTime()
   };
 }
@@ -310,14 +334,48 @@ function bindClient() {
       state.chat[state.chat.indexOf(typing)] = answerChat(text);
     } finally {
       state.chatSending = false;
-      paint(); input.focus();
+      if (state.pendingOrder) render(); else { paint(); input.focus(); }
     }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
   document.querySelectorAll("[data-suggestion]").forEach((b) => b.addEventListener("click", () => send(b.dataset.suggestion)));
   document.getElementById("reset-chat").addEventListener("click", () => {
     if (state.chatSending) return;
-    state.chat = initialChat(); paint(); input.value = ""; input.focus();
+    state.chat = initialChat(); state.pendingOrder = null; state.savedOrder = null; render(); return; paint(); input.value = ""; input.focus();
+  });
+
+  const checkoutForm = document.getElementById("checkout-form");
+  if (checkoutForm) checkoutForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!state.pendingOrder || state.checkoutSending) return;
+    const dados = new FormData(checkoutForm);
+    state.checkoutSending = true; state.checkoutError = ""; render();
+    try {
+      const pedido = await fetchBackend("/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cliente: { nome: dados.get("nome"), contato: dados.get("contato") },
+          itens: state.pendingOrder.itens.map((item) => ({
+            produto_id: item.produto_id, quantidade: item.quantidade,
+            qtd_intenso: item.qtd_intenso || 0, qtd_castanhas: item.qtd_castanhas || 0
+          })),
+          total: state.pendingOrder.total,
+          data_fornada: dados.get("data_fornada") || null,
+          tipo_entrega: dados.get("tipo_entrega"),
+          endereco_entrega: dados.get("endereco_entrega") || null,
+          observacoes: dados.get("observacoes") || null
+        })
+      });
+      if (pedido.persistencia !== "gravado_d1") throw new Error("O banco ainda não está ligado. O pedido não foi salvo.");
+      state.savedOrder = pedido;
+      state.pendingOrder = null;
+      state.chat.push({ from: "agent", text: `Salvei seu pedido ${pedido.pedido_id}. Ele está aguardando a aprovação da dona.`, time: nowTime() });
+    } catch (error) {
+      state.checkoutError = error.message || "Não consegui salvar agora.";
+    } finally {
+      state.checkoutSending = false; render();
+    }
   });
   messages.scrollTop = messages.scrollHeight;
 }
@@ -379,6 +437,7 @@ async function loadOwnerSummary(token) {
     if (!response.ok) throw new Error(data.mensagem || "Token não aceito pelo backend.");
     state.ownerSummary = data;
     sessionStorage.setItem("agente-doceria-owner-token", token);
+    loadRealOrders();
   } catch (error) {
     state.ownerSummary = null;
     sessionStorage.removeItem("agente-doceria-owner-token");
@@ -388,6 +447,37 @@ async function loadOwnerSummary(token) {
     if (location.hash.startsWith("#/copiloto")) render();
   }
 }
+async function loadRealOrders() {
+  const token = sessionStorage.getItem("agente-doceria-owner-token");
+  if (!token || state.realOrdersLoading) return;
+  state.realOrdersLoading = true; state.realOrdersError = "";
+  try {
+    const response = await fetch(`${API_BASE}/copiloto/pedidos`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.mensagem || "Não consegui carregar os pedidos salvos.");
+    state.realOrders = data.pedidos || [];
+  } catch (error) {
+    state.realOrdersError = error.message || "Não consegui carregar os pedidos salvos.";
+  } finally {
+    state.realOrdersLoading = false;
+    if (location.hash.startsWith("#/copiloto/pedidos")) render();
+  }
+}
+async function decideRealOrder(id, statusPedido) {
+  const token = sessionStorage.getItem("agente-doceria-owner-token");
+  if (!token) return;
+  const response = await fetch(`${API_BASE}/copiloto/pedidos/${encodeURIComponent(id)}/status`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ status: statusPedido })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) { toast(data.mensagem || "Não consegui atualizar o pedido."); return; }
+  toast(statusPedido === "aprovado" ? "Pedido aprovado e salvo." : "Pedido recusado e salvo.");
+  state.realOrders = null;
+  loadRealOrders();
+}
+
 function bindOwnerAccess() {
   const form = document.getElementById("owner-access-form");
   if (form) {
@@ -402,7 +492,7 @@ function bindOwnerAccess() {
   const logout = document.getElementById("owner-logout");
   if (logout) logout.addEventListener("click", () => {
     sessionStorage.removeItem("agente-doceria-owner-token");
-    state.ownerSummary = null; state.ownerError = ""; render();
+    state.ownerSummary = null; state.realOrders = null; state.ownerError = ""; render();
   });
   const saved = sessionStorage.getItem("agente-doceria-owner-token");
   if (saved && !state.ownerSummary && !state.ownerLoading && location.hash.startsWith("#/copiloto")) {
@@ -470,12 +560,33 @@ function orderCard(o) {
     </div>
   </article>`;
 }
+function realOrderCard(o) {
+  const statusMap = { aguardando_aprovacao: "aguardando", aprovado: "aprovado", recusado: "recusado" };
+  const mapped = statusMap[o.status] || "aguardando";
+  const [label, tone] = orderStatus[mapped];
+  const items = (o.itens || []).map((item) => {
+    const sabores = item.qtd_intenso !== null && item.qtd_intenso !== undefined ? ` (${item.qtd_intenso || 0} Intenso + ${item.qtd_castanhas || 0} Castanhas)` : "";
+    return `${item.quantidade}× ${item.nome}${sabores}`;
+  }).join(" · ");
+  return `<article class="card order-card">
+    <div class="order-top"><span class="order-code">${esc(o.pedido_id)}</span>${status(label, tone)}</div>
+    <h3>${esc(o.cliente?.nome || o.cliente_nome || "Cliente")}</h3>
+    <p class="order-when">${esc(o.data_fornada || "Fornada a confirmar")} · ${esc(o.tipo_entrega || "retirada")}${o.endereco_entrega ? ` · ${esc(o.endereco_entrega)}` : ""}</p>
+    <p class="order-total">${money(o.total)}</p>
+    <p class="order-date">${esc(o.cliente?.contato || o.cliente_contato || "")}</p>
+    <p class="order-items">${esc(items)}</p>
+    ${o.observacoes ? `<p class="muted small">${esc(o.observacoes)}</p>` : ""}
+    <div class="card-actions">${o.status === "aguardando_aprovacao" ? `<button class="btn btn-primary btn-small" type="button" data-real-approve="${esc(o.pedido_id)}">Aprovar</button><button class="text-danger" type="button" data-real-reject="${esc(o.pedido_id)}">Recusar</button>` : ""}</div>
+  </article>`;
+}
 function ordersPage() {
   const groups = [["aguardando", "Aguardando"], ["aprovado", "Aprovados"], ["producao", "Em produção"], ["pronto", "Prontos"], ["entregue", "Entregues"], ["recusado", "Recusados"]];
   const count = (s) => state.orders.filter((o) => o.status === s).length;
   const filter = state.orderFilter || "todos";
   const visible = filter === "todos" ? state.orders : state.orders.filter((o) => o.status === filter);
+  const realSection = state.ownerSummary ? `<article class="card panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Pedidos salvos de verdade</h3><p>Estes vieram do atendimento e estão gravados no banco. Aprovar ou recusar atualiza o registro.</p></div>${status(state.realOrders ? `${state.realOrders.length} salvos` : "Carregando", "green")}</div>${state.realOrdersError ? `<p class="owner-access-error">${esc(state.realOrdersError)}</p>` : state.realOrders === null ? `<p class="muted">Carregando pedidos salvos…</p>` : state.realOrders.length ? `<div class="grid-2 orders-grid">${state.realOrders.map(realOrderCard).join("")}</div>` : `<p class="muted">Nenhum pedido salvo ainda. Faça um pedido na Área da cliente para testar.</p>`}</article>` : "";
   return copilotShell("pedidos", "", "Pedidos", "Cada pedido chega montado pelo agente e espera a sua decisão. Aprovar coloca na fornada; ajustar devolve a conversa para a cliente.", `
+    ${realSection}
     <div class="filter-pills" role="tablist" aria-label="Filtrar pedidos">
       <button type="button" class="${filter === "todos" ? "active" : ""}" data-order-filter="todos">Todos <span>${state.orders.length}</span></button>
       ${groups.map(([key, label]) => `<button type="button" class="${filter === key ? "active" : ""}" data-order-filter="${key}">${label} <span>${count(key)}</span></button>`).join("")}
@@ -498,6 +609,9 @@ function openOrderModal(id) {
   </section></div>`;
 }
 function bindOrders() {
+  if (state.ownerSummary && state.realOrders === null && !state.realOrdersLoading && location.hash.startsWith("#/copiloto/pedidos")) loadRealOrders();
+  document.querySelectorAll("[data-real-approve]").forEach((b) => b.addEventListener("click", () => decideRealOrder(b.dataset.realApprove, "aprovado")));
+  document.querySelectorAll("[data-real-reject]").forEach((b) => b.addEventListener("click", () => decideRealOrder(b.dataset.realReject, "recusado")));
   document.querySelectorAll("[data-order-filter]").forEach((b) => b.addEventListener("click", () => { state.orderFilter = b.dataset.orderFilter; render(); }));
   document.querySelectorAll("[data-order-detail]").forEach((b) => b.addEventListener("click", () => openOrderModal(b.dataset.orderDetail)));
   document.querySelectorAll("[data-order-approve]").forEach((b) => b.addEventListener("click", () => changeOrder(b.dataset.orderApprove, "aprovado")));

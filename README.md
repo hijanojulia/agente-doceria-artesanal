@@ -35,7 +35,7 @@ Todos os pedidos, ingredientes, custos, estoques, tempos e resultados deste proj
 - A área da cliente consulta o catálogo e envia mensagens para o backend. Se ele estiver indisponível, usa uma resposta local de reserva.
 - O backend recalcula itens e total pelo catálogo, pergunta sabores que faltam, chama a dona em alergia ou restrição e mantém o pedido aguardando aprovação.
 - A rota privada do Copiloto exige o token da dona configurado como Secret; sem token ou com token errado, o backend bloqueia o acesso. Na Visão geral, a dona pode colar o token para consultar o resumo protegido; ele fica somente na sessão da aba e nunca entra no código do site. A demonstração pública em `#/demo` não pede login nem usa senha compartilhada: ela mostra somente dados simulados e mantém a área privada separada.
-- Ainda não há persistência real de pedidos nem sincronização ao vivo com o Databricks. O Gemini já está conectado pelo backend, com a chave guardada como Secret; se a IA falhar, as regras determinísticas continuam atendendo.
+- Pedidos enviados pela Área da cliente são gravados no Cloudflare D1 e aparecem para a dona aprovar ou recusar. Ainda não há sincronização ao vivo com o Databricks. O Gemini já está conectado pelo backend, com a chave guardada como Secret; se a IA falhar, as regras determinísticas continuam atendendo.
 - O Gemini interpreta a linguagem somente pelo backend, com a chave guardada como Secret, mantendo preços, cálculos e permissões nas regras e ferramentas.
 
 ## Resultado da simulação de janeiro de 2027

@@ -802,3 +802,12 @@ body.is-copilot .topnav a[data-nav]{display:none}
 .demo-banner span{color:var(--muted);line-height:1.55}
 .demo-banner .btn{flex:0 0 auto}
 @media(max-width:640px){.demo-banner{align-items:stretch;flex-direction:column}.demo-banner .btn{justify-content:center}}
+
+
+.checkout-card{margin-top:18px;padding:24px}
+.checkout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.checkout-form label{display:grid;gap:7px;font-weight:700}
+.checkout-form input,.checkout-form select,.checkout-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:#fffdf8;padding:12px 14px;font:inherit;color:var(--ink)}
+.checkout-form input:focus,.checkout-form select:focus,.checkout-form textarea:focus{outline:2px solid rgba(192,104,64,.35);outline-offset:2px}
+.checkout-wide{grid-column:1/-1}
+@media(max-width:640px){.checkout-form{grid-template-columns:1fr}.checkout-wide{grid-column:auto}}
