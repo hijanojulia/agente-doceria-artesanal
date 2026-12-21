@@ -477,12 +477,16 @@ export async function interpretarMensagem(mensagem, env = {}) {
     return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras" };
   }
 
+  const resultadoRegras = interpretarMensagemRegras(mensagem);
+  if (resultadoRegras.acao === "pedido_montado") {
+    return { ...resultadoRegras, ia_utilizada: false, origem_interpretacao: "regras" };
+  }
+
   if (env.GEMINI_API_KEY) {
-    const { sugestao, diagnosticos } = await interpretarComGemini(mensagem, env);
+    const { sugestao } = await interpretarComGemini(mensagem, env);
     if (sugestao) {
       return { ...sugestao, ia_utilizada: true, origem_interpretacao: "gemini" };
     }
-    return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras", ia_diagnostico: diagnosticos };
   }
 
   return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras" };
