@@ -7,3 +7,8 @@ compatibility_date = "2025-01-01"
 # pela Júlia, nunca neste arquivo, no GitHub ou no chat.
 [vars]
 MODO_SIMULADO = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agente-doceria-db"
+database_id = "718870de-39ba-4f9f-bddf-e7b4933f8e7b"

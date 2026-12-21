@@ -588,8 +588,7 @@ async function interpretarMensagem(mensagem, env = {}) {
 // produto precisa existir e estar ativo, quantidade precisa ser válida,
 // sabores precisam fechar e o total é recalculado pelo catálogo.
 //
-// Nesta primeira versão local não há banco de dados. O retorno é um pedido
-// simulado aguardando aprovação e nada é gravado de verdade.
+// A gravação no D1 acontece na camada HTTP quando o banco está vinculado.
 
 class ErroPedido extends Error {
   constructor(status, codigo, mensagem) {
@@ -646,6 +645,12 @@ function validarSabores(produtoId, quantidade, item) {
   }
 
   return null;
+}
+
+function textoLimitado(valor, maximo) {
+  if (typeof valor !== "string") return null;
+  const texto = valor.trim();
+  return texto ? texto.slice(0, maximo) : null;
 }
 
 function contemAlergiaOuRestricao(texto) {
@@ -745,7 +750,7 @@ function validarPedidoEstruturado(corpo) {
   }
 
   const agora = new Date();
-  const id = `SIM-${agora.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${Math.random()
+  const id = `PED-${agora.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${Math.random()
     .toString(36)
     .slice(2, 8)
     .toUpperCase()}`;
@@ -754,18 +759,19 @@ function validarPedidoEstruturado(corpo) {
     pedido_id: id,
     status: "aguardando_aprovacao",
     cliente: {
-      nome: cliente.nome.trim(),
-      contato: cliente.contato.trim(),
+      nome: cliente.nome.trim().slice(0, 120),
+      contato: cliente.contato.trim().slice(0, 120),
     },
     itens,
     total,
-    data_fornada: typeof corpo.data_fornada === "string" ? corpo.data_fornada : null,
-    tipo_entrega: typeof corpo.tipo_entrega === "string" ? corpo.tipo_entrega : null,
-    observacoes: typeof corpo.observacoes === "string" ? corpo.observacoes : null,
+    data_fornada: textoLimitado(corpo.data_fornada, 20),
+    tipo_entrega: ["retirada", "entrega"].includes(corpo.tipo_entrega) ? corpo.tipo_entrega : "retirada",
+    endereco_entrega: textoLimitado(corpo.endereco_entrega, 240),
+    observacoes: textoLimitado(corpo.observacoes, 500),
     criado_em: agora.toISOString(),
-    persistencia: "nao_gravado_versao_local_simulada",
-    aviso:
-      "Pedido simulado aguardando aprovação da dona. Nesta versão local ele ainda não é gravado em banco de dados.",
+    atualizado_em: agora.toISOString(),
+    persistencia: "aguardando_gravacao",
+    aviso: "Pedido aguardando aprovação da dona.",
   };
 }
 
@@ -777,7 +783,8 @@ function validarPedidoEstruturado(corpo) {
 // - cliente vê somente catálogo público e regras de atendimento;
 // - Copiloto exige Authorization Bearer comparado a env.OWNER_TOKEN;
 // - Gemini entra por Secret, nunca por código ou repositório;
-// - persistência real e ligação com Databricks entram nas próximas etapas.
+// - pedidos são gravados no D1 quando env.DB está vinculado;
+// - ligação analítica com Databricks entra em etapa posterior.
 
 const VERSAO = "0.1.0";
 const ORIGEM_GITHUB_PAGES = "https://hijanojulia.github.io";
@@ -818,7 +825,7 @@ function cabecalhosCors(request) {
 
   return {
     "Access-Control-Allow-Origin": origem,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -902,6 +909,72 @@ function autorizarCopiloto(request, env) {
   return { ok: true };
 }
 
+async function gravarPedido(env, pedido) {
+  if (!env.DB) return { ...pedido, persistencia: "nao_gravado_sem_banco" };
+  const comandos = [
+    env.DB.prepare(
+      `INSERT INTO pedidos
+       (pedido_id, cliente_nome, cliente_contato, data_fornada, tipo_entrega,
+        endereco_entrega, observacoes, status, total, criado_em, atualizado_em)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      pedido.pedido_id, pedido.cliente.nome, pedido.cliente.contato,
+      pedido.data_fornada, pedido.tipo_entrega, pedido.endereco_entrega,
+      pedido.observacoes, pedido.status, pedido.total, pedido.criado_em,
+      pedido.atualizado_em,
+    ),
+    ...pedido.itens.map((item) => env.DB.prepare(
+      `INSERT INTO itens_pedido
+       (pedido_id, produto_id, nome, quantidade, preco_unitario, subtotal,
+        qtd_intenso, qtd_castanhas)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      pedido.pedido_id, item.produto_id, item.nome, item.quantidade,
+      item.preco_unitario, item.subtotal, item.qtd_intenso ?? null,
+      item.qtd_castanhas ?? null,
+    )),
+  ];
+  await env.DB.batch(comandos);
+  return { ...pedido, persistencia: "gravado_d1" };
+}
+
+async function listarPedidos(env) {
+  if (!env.DB) return [];
+  const pedidos = await env.DB.prepare(
+    `SELECT pedido_id, cliente_nome, cliente_contato, data_fornada,
+            tipo_entrega, endereco_entrega, observacoes, status, total,
+            criado_em, atualizado_em
+       FROM pedidos ORDER BY criado_em DESC LIMIT 100`,
+  ).all();
+  const itens = await env.DB.prepare(
+    `SELECT pedido_id, produto_id, nome, quantidade, preco_unitario,
+            subtotal, qtd_intenso, qtd_castanhas
+       FROM itens_pedido ORDER BY id ASC`,
+  ).all();
+  const porPedido = new Map();
+  for (const item of itens.results ?? []) {
+    const lista = porPedido.get(item.pedido_id) ?? [];
+    lista.push(item);
+    porPedido.set(item.pedido_id, lista);
+  }
+  return (pedidos.results ?? []).map((pedido) => ({
+    ...pedido,
+    cliente: { nome: pedido.cliente_nome, contato: pedido.cliente_contato },
+    itens: porPedido.get(pedido.pedido_id) ?? [],
+  }));
+}
+
+async function atualizarStatusPedido(env, pedidoId, novoStatus) {
+  if (!env.DB) return null;
+  const agora = new Date().toISOString();
+  const resultado = await env.DB.prepare(
+    `UPDATE pedidos SET status = ?, atualizado_em = ?
+      WHERE pedido_id = ? AND status = 'aguardando_aprovacao'`,
+  ).bind(novoStatus, agora, pedidoId).run();
+  if (!resultado?.meta?.changes) return null;
+  return { pedido_id: pedidoId, status: novoStatus, atualizado_em: agora };
+}
+
 async function handleRequest(request, env = {}) {
   const url = new URL(request.url);
   const caminho = url.pathname.replace(/\/+$/, "") || "/";
@@ -938,7 +1011,7 @@ async function handleRequest(request, env = {}) {
         versao: VERSAO,
         modo: "simulado",
         ia_conectada: Boolean(env.GEMINI_API_KEY),
-        persistencia_real: false,
+        persistencia_real: Boolean(env.DB),
         modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-3.5-flash-lite") : null,
       });
     }
@@ -983,16 +1056,12 @@ async function handleRequest(request, env = {}) {
         });
       }
       const corpo = await lerJson(request);
-      const pedido = validarPedidoEstruturado(corpo);
-      const statusHttp = pedido.acao === "escalar_dona" ? 202 : 201;
-      return responderJson(
-        request,
-        {
-          simulado: true,
-          ...pedido,
-        },
-        statusHttp,
-      );
+      const validado = validarPedidoEstruturado(corpo);
+      if (validado.acao === "escalar_dona") {
+        return responderJson(request, { simulado: true, ...validado }, 202);
+      }
+      const pedido = await gravarPedido(env, validado);
+      return responderJson(request, { simulado: true, ...pedido }, 201);
     }
 
     if (caminho === "/copiloto/resumo") {
@@ -1004,6 +1073,41 @@ async function handleRequest(request, env = {}) {
       const autorizacao = autorizarCopiloto(request, env);
       if (!autorizacao.ok) return autorizacao.resposta;
       return responderJson(request, RESUMO_COPILOTO_SIMULADO);
+    }
+
+    if (caminho === "/copiloto/pedidos") {
+      if (request.method !== "GET") {
+        return responderJson(request, { erro: "metodo_nao_permitido" }, 405, { Allow: "GET, OPTIONS" });
+      }
+      const autorizacao = autorizarCopiloto(request, env);
+      if (!autorizacao.ok) return autorizacao.resposta;
+      return responderJson(request, {
+        persistencia_real: Boolean(env.DB),
+        pedidos: await listarPedidos(env),
+      });
+    }
+
+    const statusPedido = caminho.match(/^\/copiloto\/pedidos\/([^/]+)\/status$/);
+    if (statusPedido) {
+      if (request.method !== "POST") {
+        return responderJson(request, { erro: "metodo_nao_permitido" }, 405, { Allow: "POST, OPTIONS" });
+      }
+      const autorizacao = autorizarCopiloto(request, env);
+      if (!autorizacao.ok) return autorizacao.resposta;
+      const corpo = await lerJson(request);
+      if (!["aprovado", "recusado"].includes(corpo.status)) {
+        throw new ErroPedido(422, "status_invalido", "Status precisa ser aprovado ou recusado.");
+      }
+      const atualizado = await atualizarStatusPedido(
+        env, decodeURIComponent(statusPedido[1]), corpo.status,
+      );
+      if (!atualizado) {
+        return responderJson(request, {
+          erro: "pedido_nao_pendente",
+          mensagem: "Pedido não encontrado ou já decidido.",
+        }, 409);
+      }
+      return responderJson(request, atualizado);
     }
 
     return responderJson(

@@ -2,7 +2,7 @@
 
 Eu construí esta primeira versão do backend para tirar as regras do navegador e preparar o sistema para funcionar de verdade, sem expor chave, custo, margem ou receita para a cliente.
 
-O backend está publicado como Cloudflare Worker em https://agente-doceria-api.hijanojulia701.workers.dev/ e trabalha com dados simulados. Ele ainda não grava pedido real nem está ligado ao Databricks. O Gemini já está conectado com `GEMINI_API_KEY` guardada como Secret; se a IA falhar, as regras determinísticas continuam atendendo.
+O backend está publicado como Cloudflare Worker em https://agente-doceria-api.hijanojulia701.workers.dev/ e trabalha com dados simulados. Pedidos são gravados no Cloudflare D1; ele ainda não está ligado ao Databricks. O Gemini já está conectado com `GEMINI_API_KEY` guardada como Secret; se a IA falhar, as regras determinísticas continuam atendendo.
 
 ## Arquitetura que eu escolhi
 
@@ -44,7 +44,7 @@ Preços públicos atuais:
 
 ### `GET /health`
 
-Retorna o estado do serviço, a versão, o modo simulado, se a chave do Gemini está configurada e que ainda não há persistência real.
+Retorna o estado do serviço, a versão, o modo simulado, se a chave do Gemini está configurada e se a persistência D1 está ligada.
 
 ### `GET /catalogo`
 
