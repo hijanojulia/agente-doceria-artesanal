@@ -8,7 +8,7 @@ import { ErroPedido, validarPedidoEstruturado } from "./pedidos.js";
 // - o navegador nunca recebe chave de IA, token da dona ou dado privado;
 // - cliente vê somente catálogo público e regras de atendimento;
 // - Copiloto exige Authorization Bearer comparado a env.OWNER_TOKEN;
-// - Gemini entrará depois por Secret, nunca por código ou repositório;
+// - Gemini entra por Secret, nunca por código ou repositório;
 // - persistência real e ligação com Databricks entram nas próximas etapas.
 
 const VERSAO = "0.1.0";
@@ -169,8 +169,9 @@ export async function handleRequest(request, env = {}) {
         servico: "agente-doceria-api",
         versao: VERSAO,
         modo: "simulado",
-        ia_conectada: false,
+        ia_conectada: Boolean(env.GEMINI_API_KEY),
         persistencia_real: false,
+        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-2.5-flash-lite") : null,
       });
     }
 
