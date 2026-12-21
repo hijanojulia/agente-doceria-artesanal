@@ -5,20 +5,23 @@ const app = document.getElementById("app");
 const modalRoot = document.getElementById("modal-root");
 const money = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/R\$\s*/, "R$ ");
 const pct = (v, d = 1) => `${Number(v).toFixed(d).replace(".", ",")}%`;
+const API_BASE = "https://agente-doceria-api.hijanojulia701.workers.dev";
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const products = [
-  { name: "Brownie Intenso", desc: "Chocolate intenso, sem adição de açúcar.", price: 15, cost: 3.45, margin: 77.0, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "65 g", validity: "5 dias", status: "Ativo" },
-  { name: "Brownie com Castanhas", desc: "Brownie sem adição de açúcar com castanhas crocantes.", price: 18, cost: 4.09, margin: 77.3, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "70 g", validity: "5 dias", status: "Ativo" },
-  { name: "Geleia caseira sem açúcar 150 ml", desc: "Geleia artesanal para acompanhar o brownie ou o café.", price: 28, cost: 7.20, margin: 74.3, category: "Acompanhamentos", meta: "mín. 1 · antecedência 2 dias · limite 12/fornada", weight: "150 ml", validity: "30 dias", status: "Ativo" },
-  { name: "Degustação 1+1", desc: "Um Intenso e um Castanhas para conhecer os dois sabores.", price: 29, cost: 6.90, margin: 76.2, category: "Degustação", meta: "mín. 1 · antecedência 2 dias · limite 20/fornada", weight: "135 g", validity: "5 dias", status: "Ativo" },
-  { name: "Kit café", desc: "Brownie no sabor escolhido com geleia caseira.", price: 39, cost: 11.86, margin: 69.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 18/fornada", weight: "215 g", validity: "5 dias", status: "Ativo" },
-  { name: "Kit 4 brownies", desc: "Quatro brownies, você escolhe a divisão dos sabores.", price: 59, cost: 13.81, margin: 76.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 24/fornada", weight: "270 g", validity: "5 dias", status: "Ativo" }
+  { id: "BROWNIE_INTENSO", name: "Brownie Intenso", desc: "Chocolate intenso, sem adição de açúcar.", price: 15, cost: 3.45, margin: 77.0, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "65 g", validity: "5 dias", status: "Ativo" },
+  { id: "BROWNIE_CASTANHAS", name: "Brownie com Castanhas", desc: "Brownie sem adição de açúcar com castanhas crocantes.", price: 18, cost: 4.09, margin: 77.3, category: "Brownies", meta: "mín. 1 · antecedência 2 dias · limite 40/fornada", weight: "70 g", validity: "5 dias", status: "Ativo" },
+  { id: "GELEIA_150ML", name: "Geleia caseira sem açúcar 150 ml", desc: "Geleia artesanal para acompanhar o brownie ou o café.", price: 28, cost: 7.20, margin: 74.3, category: "Acompanhamentos", meta: "mín. 1 · antecedência 2 dias · limite 12/fornada", weight: "150 ml", validity: "30 dias", status: "Ativo" },
+  { id: "DEGUSTACAO_1_1", name: "Degustação 1+1", desc: "Um Intenso e um Castanhas para conhecer os dois sabores.", price: 29, cost: 6.90, margin: 76.2, category: "Degustação", meta: "mín. 1 · antecedência 2 dias · limite 20/fornada", weight: "135 g", validity: "5 dias", status: "Ativo" },
+  { id: "KIT_CAFE", name: "Kit café", desc: "Brownie no sabor escolhido com geleia caseira.", price: 39, cost: 11.86, margin: 69.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 18/fornada", weight: "215 g", validity: "5 dias", status: "Ativo" },
+  { id: "KIT_4_BROWNIES", name: "Kit 4 brownies", desc: "Quatro brownies, você escolhe a divisão dos sabores.", price: 59, cost: 13.81, margin: 76.6, category: "Kits", meta: "mín. 1 · antecedência 2 dias · limite 24/fornada", weight: "270 g", validity: "5 dias", status: "Ativo" }
 ];
 
 const state = {
   cadastroTab: "produtos",
   chat: [],
+  chatSending: false,
+  backendOnline: null,
   orders: [
     { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
     { id: "#1041", customer: "Elisa Martins", items: "1× Kit 4 brownies (2 Intenso + 2 Castanhas)", batch: "Sexta, 29/01/2027", delivery: "Retirada · Ateliê", date: "20/01 às 08:02", total: 59, cost: 13.81, margin: 76.6, status: "aguardando", note: "Cliente fiel; aguardando aprovação." },
@@ -161,7 +164,7 @@ function clientPage() {
       <div class="chat-messages" id="chat-messages">${state.chat.map(chatBubble).join("")}</div>
       <div class="suggestions">${["Quero um kit 4", "Tem para sexta?", "Vocês entregam no meu bairro?", "Tenho alergia a nozes", "Quero 1 kit café"].map((s) => `<button class="suggestion" type="button" data-suggestion="${s}">${s}</button>`).join("")}</div>
       <form class="chat-form" id="chat-form"><input id="chat-input" autocomplete="off" placeholder="Escreva sua mensagem…" aria-label="Escreva sua mensagem"><button class="send-btn" type="submit" aria-label="Enviar mensagem">➤</button></form>
-      <div class="chat-tools"><span class="muted small">Demonstração por regras · dados simulados</span><button class="link-btn" type="button" id="reset-chat">Reiniciar conversa</button></div>
+      <div class="chat-tools"><span class="muted small">${state.backendOnline === false ? "Backend indisponível · resposta local de reserva" : "Conectado ao backend seguro · dados simulados"}</span><button class="link-btn" type="button" id="reset-chat">Reiniciar conversa</button></div>
     </article>
   </section>`;
 }
@@ -200,21 +203,86 @@ function answerChat(raw) {
   }
   return { from: "agent", text: "Consigo montar pelo cardápio da fornada: Brownie Intenso, Brownie com Castanhas, Geleia 150 ml, Degustação 1+1, Kit café e Kit 4. Me fala o produto, a quantidade e se é para terça ou sexta.", time: nowTime() };
 }
+async function fetchBackend(path, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, { ...options, signal: controller.signal });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.mensagem || "Backend indisponível");
+    state.backendOnline = true;
+    return data;
+  } catch (error) {
+    state.backendOnline = false;
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function loadBackendCatalog() {
+  try {
+    const data = await fetchBackend("/catalogo");
+    const byId = new Map((data.produtos || []).map((produto) => [produto.produto_id, produto]));
+    products.forEach((produto) => {
+      const remoto = byId.get(produto.id);
+      if (remoto && Number.isFinite(Number(remoto.preco_venda))) produto.price = Number(remoto.preco_venda);
+    });
+    if (location.hash.startsWith("#/cliente") || location.hash.startsWith("#/atendimento")) render();
+  } catch {
+    // Mantém o catálogo local simulado como reserva.
+  }
+}
+function backendChatAnswer(data) {
+  const text = data.mensagem || data.pergunta || "Recebi sua mensagem e deixei para a dona olhar.";
+  if (data.acao !== "pedido_montado" || !Array.isArray(data.itens)) {
+    return { from: "agent", text, time: nowTime() };
+  }
+  const item = data.itens.map((entry) => {
+    const sabores = entry.qtd_intenso !== undefined || entry.qtd_castanhas !== undefined
+      ? ` (${entry.qtd_intenso || 0} Intenso + ${entry.qtd_castanhas || 0} Castanhas)` : "";
+    return `${entry.quantidade} × ${entry.nome}${sabores}`;
+  }).join(" · ");
+  return {
+    from: "agent",
+    text,
+    summary: { item, total: Number(data.total || 0), detail: "Pedido simulado montado pelo backend · retirada ou entrega a confirmar" },
+    time: nowTime()
+  };
+}
 function bindClient() {
   const form = document.getElementById("chat-form"); if (!form) return;
   const input = document.getElementById("chat-input");
   const messages = document.getElementById("chat-messages");
-  const send = (value) => {
-    const text = value.trim(); if (!text) return;
-    state.chat.push({ from: "client", text, time: nowTime() });
-    state.chat.push(answerChat(text));
+  const paint = () => {
     messages.innerHTML = state.chat.map(chatBubble).join("");
-    messages.scrollTop = messages.scrollHeight; input.value = ""; input.focus();
+    messages.scrollTop = messages.scrollHeight;
+  };
+  const send = async (value) => {
+    const text = value.trim(); if (!text || state.chatSending) return;
+    state.chatSending = true;
+    state.chat.push({ from: "client", text, time: nowTime() });
+    const typing = { from: "agent", text: "Montando pelo cardápio…", time: nowTime() };
+    state.chat.push(typing);
+    paint(); input.value = ""; input.focus();
+    try {
+      const data = await fetchBackend("/mensagem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensagem: text })
+      });
+      state.chat[state.chat.indexOf(typing)] = backendChatAnswer(data);
+    } catch {
+      state.chat[state.chat.indexOf(typing)] = answerChat(text);
+    } finally {
+      state.chatSending = false;
+      paint(); input.focus();
+    }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
   document.querySelectorAll("[data-suggestion]").forEach((b) => b.addEventListener("click", () => send(b.dataset.suggestion)));
   document.getElementById("reset-chat").addEventListener("click", () => {
-    state.chat = initialChat(); messages.innerHTML = state.chat.map(chatBubble).join(""); input.value = ""; input.focus();
+    if (state.chatSending) return;
+    state.chat = initialChat(); paint(); input.value = ""; input.focus();
   });
   messages.scrollTop = messages.scrollHeight;
 }
@@ -581,10 +649,10 @@ function intelligencePage() {
   const perBatch = (totalOrders / goal.batches).toFixed(1).replace(".", ",");
   const resultAtGoal = goal.revenue * goal.margin / 100;
   const pricingProducts = [
-    { name: "Brownie Intenso", price: 15, cost: 5.42, min: 13, max: 18 },
-    { name: "Brownie com Castanhas", price: 18, cost: 6.18, min: 15, max: 21 },
-    { name: "Kit 4 brownies", price: 59, cost: 21.40, min: 52, max: 68 },
-    { name: "Kit café", price: 39, cost: 15.85, min: 34, max: 45 },
+    { id: "BROWNIE_INTENSO", name: "Brownie Intenso", price: 15, cost: 5.42, min: 13, max: 18 },
+    { id: "BROWNIE_CASTANHAS", name: "Brownie com Castanhas", price: 18, cost: 6.18, min: 15, max: 21 },
+    { id: "KIT_4_BROWNIES", name: "Kit 4 brownies", price: 59, cost: 21.40, min: 52, max: 68 },
+    { id: "KIT_CAFE", name: "Kit café", price: 39, cost: 15.85, min: 34, max: 45 },
     { name: "Geleia 150 ml", price: 28, cost: 11.15, min: 24, max: 34 }
   ];
   const selected = pricingProducts[state.pricingProduct || 0];
@@ -735,4 +803,5 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+loadBackendCatalog();
 })();

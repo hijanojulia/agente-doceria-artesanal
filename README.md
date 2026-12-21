@@ -30,9 +30,13 @@ Todos os pedidos, ingredientes, custos, estoques, tempos e resultados deste proj
 ## Arquitetura do estudo
 
 - Databricks Free Edition e Python para tabelas, regras, cálculos e testes.
-- Front end em HTML, CSS e JavaScript com um retrato de dados simulados.
-- Área da cliente separada da área da dona.
-- Próximo passo: conectar uma IA por backend seguro para interpretar conversas mais livres, mantendo preços, cálculos e permissões nas regras e ferramentas.
+- Front end em HTML, CSS e JavaScript publicado no GitHub Pages.
+- Backend seguro em Cloudflare Worker: https://agente-doceria-api.hijanojulia701.workers.dev/
+- A área da cliente consulta o catálogo e envia mensagens para o backend. Se ele estiver indisponível, usa uma resposta local de reserva.
+- O backend recalcula itens e total pelo catálogo, pergunta sabores que faltam, chama a dona em alergia ou restrição e mantém o pedido aguardando aprovação.
+- A rota privada do Copiloto fica bloqueada enquanto o token da dona não é configurado como Secret.
+- Ainda não há persistência real de pedidos, sincronização ao vivo com o Databricks nem IA conversacional conectada.
+- Próximo passo: conectar a IA somente pelo backend, com a chave guardada como Secret, mantendo preços, cálculos e permissões nas regras e ferramentas.
 
 ## Resultado da simulação de janeiro de 2027
 
