@@ -171,7 +171,7 @@ export async function handleRequest(request, env = {}) {
         modo: "simulado",
         ia_conectada: Boolean(env.GEMINI_API_KEY),
         persistencia_real: false,
-        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-2.5-flash-lite") : null,
+        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-3.5-flash-lite") : null,
       });
     }
 
