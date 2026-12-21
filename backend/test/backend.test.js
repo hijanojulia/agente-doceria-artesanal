@@ -289,7 +289,7 @@ test("Gemini interpreta linguagem livre e regras calculam o total", async () => 
     const resposta = await handleRequest(
       requisicao("/mensagem", {
         method: "POST",
-        body: JSON.stringify({ mensagem: "Quero aquele kit com quatro, só um com castanha porque meu marido não curte muito, para sexta depois do treino" }),
+        body: JSON.stringify({ mensagem: "Quero aquela caixinha que vem quatro, deixa só um crocante e o resto do forte, pego depois do treino" }),
       }),
       { GEMINI_API_KEY: "chave-de-teste" },
     );
