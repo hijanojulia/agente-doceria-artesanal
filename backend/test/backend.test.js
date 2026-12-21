@@ -171,7 +171,7 @@ test("pedido estruturado recalcula total no servidor", async () => {
   assert.equal(resposta.status, 201);
   assert.equal(corpo.status, "aguardando_aprovacao");
   assert.equal(corpo.total, 146);
-  assert.equal(corpo.persistencia, "nao_gravado_versao_local_simulada");
+  assert.equal(corpo.persistencia, "nao_gravado_sem_banco");
 });
 
 test("pedido inválido é rejeitado", async () => {
@@ -321,4 +321,77 @@ test("falha do Gemini volta para as regras sem quebrar o atendimento", async () 
   } finally {
     globalThis.fetch = fetchOriginal;
   }
+});
+
+
+test("pedido é gravado no D1, listado para a dona e aprovado uma vez", async () => {
+  const pedidos = [];
+  const itens = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        valores: [],
+        bind(...valores) { this.valores = valores; return this; },
+        async all() {
+          return { results: sql.includes("FROM itens_pedido") ? itens : pedidos };
+        },
+        async run() {
+          const pedido = pedidos.find((item) => item.pedido_id === this.valores[2]);
+          if (!pedido || pedido.status !== "aguardando_aprovacao") return { meta: { changes: 0 } };
+          pedido.status = this.valores[0];
+          pedido.atualizado_em = this.valores[1];
+          return { meta: { changes: 1 } };
+        },
+        sql,
+      };
+    },
+    async batch(comandos) {
+      for (const comando of comandos) {
+        const v = comando.valores;
+        if (comando.sql.includes("INSERT INTO pedidos")) {
+          pedidos.push({
+            pedido_id: v[0], cliente_nome: v[1], cliente_contato: v[2],
+            data_fornada: v[3], tipo_entrega: v[4], endereco_entrega: v[5],
+            observacoes: v[6], status: v[7], total: v[8], criado_em: v[9],
+            atualizado_em: v[10],
+          });
+        } else {
+          itens.push({
+            pedido_id: v[0], produto_id: v[1], nome: v[2], quantidade: v[3],
+            preco_unitario: v[4], subtotal: v[5], qtd_intenso: v[6],
+            qtd_castanhas: v[7],
+          });
+        }
+      }
+    },
+  };
+  const env = { DB, OWNER_TOKEN: "token-dona-teste" };
+  const criado = await handleRequest(requisicao("/pedidos", {
+    method: "POST",
+    body: JSON.stringify({
+      cliente: { nome: "Cliente Teste", contato: "teste-001" },
+      itens: [{ produto_id: "KIT_4_BROWNIES", quantidade: 1, qtd_intenso: 3, qtd_castanhas: 1 }],
+      data_fornada: "2027-01-29", tipo_entrega: "retirada", total: 59,
+    }),
+  }), env);
+  const pedido = await json(criado);
+  assert.equal(criado.status, 201);
+  assert.equal(pedido.persistencia, "gravado_d1");
+  assert.equal(pedidos.length, 1);
+  assert.equal(itens.length, 1);
+
+  const lista = await handleRequest(requisicao("/copiloto/pedidos", {
+    headers: { Authorization: "Bearer token-dona-teste" },
+  }), env);
+  const dados = await json(lista);
+  assert.equal(dados.pedidos[0].pedido_id, pedido.pedido_id);
+  assert.equal(dados.pedidos[0].itens[0].qtd_intenso, 3);
+
+  const aprovar = () => handleRequest(requisicao(`/copiloto/pedidos/${pedido.pedido_id}/status`, {
+    method: "POST",
+    headers: { Authorization: "Bearer token-dona-teste" },
+    body: JSON.stringify({ status: "aprovado" }),
+  }), env);
+  assert.equal((await aprovar()).status, 200);
+  assert.equal((await aprovar()).status, 409);
 });
