@@ -531,7 +531,6 @@ async function interpretarComGemini(mensagem, env) {
           generationConfig: {
             temperature: 0.1,
             maxOutputTokens: 2000,
-            thinkingConfig: { thinkingBudget: 0 },
             responseMimeType: "application/json",
           },
         }),
