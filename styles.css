@@ -794,3 +794,11 @@ body.is-copilot .topnav a[data-nav]{display:none}
 .owner-summary-grid span{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
 .owner-summary-grid strong{font-size:1.08rem}
 @media(max-width:640px){.owner-access-row{align-items:stretch;flex-direction:column}.owner-access-row .btn{justify-content:center}.owner-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.demo-choices{margin-top:34px}
+.demo-note{margin-top:34px}
+.demo-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid rgba(192,104,64,.28);background:#fbf0e5;border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.demo-banner strong{display:block;margin-bottom:3px}
+.demo-banner span{color:var(--muted);line-height:1.55}
+.demo-banner .btn{flex:0 0 auto}
+@media(max-width:640px){.demo-banner{align-items:stretch;flex-direction:column}.demo-banner .btn{justify-content:center}}

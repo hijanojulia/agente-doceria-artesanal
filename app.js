@@ -25,6 +25,7 @@ const state = {
   ownerSummary: null,
   ownerError: "",
   ownerLoading: false,
+  demoMode: sessionStorage.getItem("agente-doceria-demo") === "1",
   orders: [
     { id: "#1042", customer: "Ana Paula Souza", items: "1× Kit 4 brownies (3 Intenso + 1 Castanhas) · 1× Geleia caseira 150 ml", batch: "Sexta, 29/01/2027", delivery: "Entrega · Jardim das Flores", date: "20/01 às 09:14", total: 87, cost: 21.01, margin: 75.9, status: "aguardando", note: "Pedido montado pelo agente e aguardando a dona." },
     { id: "#1041", customer: "Elisa Martins", items: "1× Kit 4 brownies (2 Intenso + 2 Castanhas)", batch: "Sexta, 29/01/2027", delivery: "Retirada · Ateliê", date: "20/01 às 08:02", total: 59, cost: 13.81, margin: 76.6, status: "aguardando", note: "Cliente fiel; aguardando aprovação." },
@@ -85,7 +86,7 @@ function homePage() {
       ${eyebrow("Protótipo · Dados simulados")}
       <h1 style="margin-top:22px">Da conversa à fornada,<br><em class="accent">sem perder o controle.</em></h1>
       <p>O agente atende as clientes no WhatsApp, entende o pedido em linguagem natural e aplica as regras da doceria. Para a dona, ele organiza as fornadas, calcula custo, sobra e margem — e mostra o que merece atenção antes de virar prejuízo.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="#/cliente">Testar atendimento</a><a class="btn btn-secondary" href="#/copiloto">Ver copiloto da dona ↗</a></div>
+      <div class="hero-actions"><a class="btn btn-primary" href="#/demo">Ver demonstração</a><a class="btn btn-secondary" href="#/cliente">Testar atendimento</a><a class="btn btn-secondary" href="#/copiloto">Entrar como dona ↗</a></div>
       <blockquote class="quote">Não é só um atendente de WhatsApp. É o agente que ajuda a doceria a vender, produzir e lucrar sem desperdiçar.</blockquote>
     </div>
     <article class="card chat-card" aria-label="Demonstração de conversa">
@@ -134,8 +135,39 @@ function homePage() {
     ${eyebrow("Dados simulados")}
     <h2 style="margin-top:18px">Uma dona, duas frentes, <em class="accent">nenhuma decisão no escuro.</em></h2>
     <p>Atendimento para a cliente, inteligência para a dona e a mesma base de dados ligando conversa, fornada, entrega e lucro.</p>
-    <div class="hero-actions"><a class="btn btn-primary" href="#/cliente">Testar atendimento</a><a class="btn btn-secondary" href="#/copiloto">Ver copiloto da dona ↗</a></div>
+    <div class="hero-actions"><a class="btn btn-primary" href="#/demo">Ver demonstração</a><a class="btn btn-secondary" href="#/cliente">Testar atendimento</a><a class="btn btn-secondary" href="#/copiloto">Entrar como dona ↗</a></div>
   </section>`;
+}
+
+function demoPage() {
+  return `
+  <section class="page-head">
+    ${eyebrow("Demonstração pública · Sem login")}
+    <h1>Veja como o agente <em class="accent">funciona</em></h1>
+    <p>Esta demonstração usa somente dados simulados. Você pode navegar, testar a conversa e conhecer o Copiloto sem acessar a operação privada da dona.</p>
+  </section>
+  <section class="two-col demo-choices">
+    <article class="card front-card"><span class="front-icon">◯</span><h3>Atendimento à cliente</h3><p class="front-desc">Converse como cliente, monte um pedido pelo cardápio e veja o agente perguntar o que falta antes de deixar tudo aguardando aprovação.</p><ul class="dot-list"><li>Kit 4 e Kit café com escolha de sabores</li><li>Total calculado pelo backend</li><li>Alergia chama a dona</li></ul><a class="btn btn-primary" href="#/cliente" data-demo-enter>Testar atendimento</a></article>
+    <article class="card front-card"><span class="front-icon">♨</span><h3>Copiloto demonstrativo</h3><p class="front-desc">Navegue por pedidos, produção, compras, clientes, entregas, financeiro, oportunidades e inteligência com um mês simulado.</p><ul class="dot-list"><li>Nenhum dado real da doceria</li><li>Nenhuma senha compartilhada</li><li>Área privada continua separada</li></ul><a class="btn btn-primary" href="#/copiloto" data-demo-enter>Entrar na demonstração</a></article>
+  </section>
+  <section class="section feature-band demo-note">
+    ${eyebrow("Separação de acesso")}
+    <h2 style="margin-top:18px">Demonstração para conhecer. Token só para a dona.</h2>
+    <p class="muted" style="max-width:760px;margin-top:15px">Quem visita vê o produto funcionando com dados simulados. A dona entra separadamente com o token dela para consultar informações privadas no backend.</p>
+    <div class="hero-actions"><a class="btn btn-secondary" href="#/copiloto">Entrar como dona</a></div>
+  </section>`;
+}
+function bindDemoMode() {
+  document.querySelectorAll("[data-demo-enter]").forEach((link) => link.addEventListener("click", () => {
+    state.demoMode = true;
+    sessionStorage.setItem("agente-doceria-demo", "1");
+  }));
+  const exit = document.getElementById("exit-demo");
+  if (exit) exit.addEventListener("click", () => {
+    state.demoMode = false;
+    sessionStorage.removeItem("agente-doceria-demo");
+    render();
+  });
 }
 
 const initialChat = () => [{ from: "agent", text: "Oi! Eu ajudo com as encomendas das fornadas de terça e sexta. Me conta o que você quer pedir. Eu monto o pedido pelo cardápio e deixo aguardando a aprovação da dona. Se tiver alergia ou restrição, chamo a dona na hora.", time: "09:10" }];
@@ -297,10 +329,11 @@ function copilotShell(active, eye, title, intro, content) {
       <nav class="side-nav" aria-label="Páginas do copiloto">
         ${sideItems.map(([slug, label, icon]) => `<a href="#/copiloto/${slug === "visao-geral" ? "" : slug}" class="${active === slug ? "active" : ""}"><span>${icon}</span>${label}</a>`).join("")}
       </nav>
-      <div class="sidebar-note">Todos os números desta área são simulados para estudo do produto.</div>
+      <div class="sidebar-note">${state.ownerSummary ? "Acesso da dona conectado ao resumo protegido. Os demais números desta versão continuam simulados." : "Modo demonstração público: todos os números são simulados e nenhum dado privado é acessado sem o token da dona."}</div>
     </aside>
     <div class="copilot-main">
-      <header class="copilot-head"><h1>${title}</h1><p>${intro}</p><span class="simulated-pill"><i></i>Dados simulados</span></header>
+      <header class="copilot-head"><h1>${title}</h1><p>${intro}</p><span class="simulated-pill"><i></i>${state.ownerSummary ? "Dona conectada · dados simulados" : "Demonstração pública · dados simulados"}</span></header>
+      ${state.ownerSummary ? "" : `<div class="demo-banner"><div><strong>Você está na demonstração pública.</strong><span>Explore à vontade: nenhum dado real é mostrado ou alterado. A área privada só abre com o token da dona.</span></div><a class="btn btn-secondary btn-small" href="#/copiloto">Entrar como dona</a></div>`}
       ${content}
     </div>
   </section>`;
@@ -849,12 +882,14 @@ function bindIntelligence() {
   document.querySelectorAll("[data-desired-margin]").forEach((input) => input.addEventListener("change", () => { state.desiredMargin = Number(input.value); render(); }));
 }
 
+function render() { route(); }
 function route() {
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
   let html = "";
   let nav = "";
   if (parts.length === 0) { html = homePage(); }
+  else if (parts[0] === "demo") { html = demoPage(); nav = "demo"; }
   else if (parts[0] === "cliente" || parts[0] === "atendimento") { html = clientPage(); nav = "cliente"; }
   else if (parts[0] === "copiloto") {
     nav = "copiloto";
@@ -873,7 +908,7 @@ function route() {
   if (copilotPill) copilotPill.hidden = nav !== "copiloto";
   if (clientLink) clientLink.hidden = nav !== "copiloto";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === nav));
-  bindClient(); bindOwnerAccess(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
+  bindClient(); bindDemoMode(); bindOwnerAccess(); bindOrders(); bindCadastros(); bindIntelligence(); bindDemoActions();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("hashchange", route);
