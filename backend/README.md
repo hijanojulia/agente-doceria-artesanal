@@ -2,7 +2,7 @@
 
 Eu construí esta primeira versão do backend para tirar as regras do navegador e preparar o sistema para funcionar de verdade, sem expor chave, custo, margem ou receita para a cliente.
 
-Nesta etapa, o backend ainda roda localmente e trabalha com dados simulados. Ele não está publicado, não grava pedido real, não chama IA externa e não está ligado ao Databricks. Eu deixei isso explícito no código e nas respostas da API para não fingir uma integração que ainda não existe.
+O backend está publicado como Cloudflare Worker em https://agente-doceria-api.hijanojulia701.workers.dev/ e trabalha com dados simulados. Ele ainda não grava pedido real nem está ligado ao Databricks. O Gemini entra somente quando eu configuro `GEMINI_API_KEY` como Secret; sem a chave, ou se a IA falhar, as regras determinísticas continuam atendendo.
 
 ## Arquitetura que eu escolhi
 
@@ -14,7 +14,7 @@ Cloudflare Worker (backend seguro)
         |
         +-- regras determinísticas de atendimento e pedido
         +-- área privada do Copiloto protegida por token
-        +-- futura IA por Secret, com saída validada pelas regras
+        +-- Gemini por Secret, com saída validada pelas regras
         +-- futura persistência e ligação com os dados do Databricks
 ```
 
@@ -44,7 +44,7 @@ Preços públicos atuais:
 
 ### `GET /health`
 
-Retorna o estado do serviço, a versão e o modo simulado. Também informa que a IA ainda não está conectada e que ainda não há persistência real.
+Retorna o estado do serviço, a versão, o modo simulado, se a chave do Gemini está configurada e que ainda não há persistência real.
 
 ### `GET /catalogo`
 
@@ -52,7 +52,7 @@ Retorna somente produtos ativos, descrições públicas e preços de venda. Não
 
 ### `POST /mensagem`
 
-Recebe uma mensagem da cliente e interpreta por regras determinísticas.
+Recebe uma mensagem da cliente. Com `GEMINI_API_KEY` configurada, o Gemini interpreta a linguagem e devolve uma sugestão estruturada; o backend valida produto, sabores e quantidade e calcula preço e total pelo catálogo. Sem chave ou em falha da IA, usa as regras determinísticas como reserva. Alergia é barrada pelas regras antes da IA.
 
 Exemplo:
 
@@ -105,8 +105,8 @@ O resumo atual usa os dados simulados de janeiro de 2027: 108 pedidos aprovados,
 
 - CORS restrito ao meu GitHub Pages e a `localhost`/`127.0.0.1` para teste local.
 - Nenhuma chave real está no código, neste README ou no `wrangler.toml`.
-- `OWNER_TOKEN` e, depois, `GEMINI_API_KEY` serão configurados como Secrets na Cloudflare por mim.
-- A futura IA ficará atrás do backend. Ela poderá ajudar a interpretar linguagem natural, mas a saída estruturada dela será validada pelas regras antes de montar ou aceitar qualquer pedido.
+- `OWNER_TOKEN` já foi configurado por mim como Secret. `GEMINI_API_KEY` também será configurada por mim como Secret, nunca pelo chat, código ou repositório.
+- A IA fica atrás do backend. Ela ajuda a interpretar linguagem natural, mas a saída estruturada dela é validada pelas regras antes de montar ou aceitar qualquer pedido.
 - A área privada ainda é um contrato inicial. Login próprio da dona, sessões, permissões e persistência real entram antes de qualquer dado privado de verdade ser usado.
 
 ## Como eu testo localmente
@@ -117,7 +117,7 @@ Na pasta `backend`:
 npm test
 ```
 
-Os testes cobrem catálogo sem custo/margem, divisões completas do Kit 4, Kit 4 sem sabores, Kit café sem sabor, alergia chamando a dona, total calculado no servidor, pedido inválido, total divergente, resumo privado bloqueado sem token e CORS.
+Os testes cobrem catálogo sem custo/margem, divisões completas do Kit 4, Kit 4 sem sabores, Kit café sem sabor, alergia chamando a dona, total calculado no servidor, pedido inválido, total divergente, resumo privado bloqueado sem token, CORS, interpretação do Gemini com total validado pelas regras e reserva por regras quando a IA falha.
 
 Para rodar o Worker localmente com Wrangler:
 
@@ -125,23 +125,20 @@ Para rodar o Worker localmente com Wrangler:
 npx wrangler dev
 ```
 
-Eu não publico esta versão ainda. Publicar o Worker é uma etapa separada, com conferência do ambiente e dos Secrets antes.
+A versão publicada usa o arquivo `worker-bundle.js` no editor da Cloudflare. Atualizações precisam manter código, GitHub e Worker sincronizados.
 
 ## O que ainda não está conectado
 
-- IA conversacional: ainda não chama Gemini nem outro modelo.
+- IA conversacional: código do Gemini pronto; depende de eu configurar `GEMINI_API_KEY` como Secret para ativar.
 - Persistência: pedidos ainda não são gravados em banco.
 - Databricks: ainda não lê nem escreve nas tabelas do schema `workspace.moria_agente`.
-- Front end: o site publicado ainda não chama este backend.
+- Front end: a área da cliente já chama catálogo e mensagem; o Copiloto demonstrativo continua simulado e o resumo privado exige meu token.
 - Login da dona: por enquanto existe só o contrato protegido por token.
 - WhatsApp, pagamento e pedidos reais: fora desta etapa.
 
 ## Próximos passos
 
-1. Publicar o Worker `agente-doceria-api` na Cloudflare.
-2. Configurar `OWNER_TOKEN` como Secret.
-3. Ligar o front end aos endpoints públicos e testar o fluxo completo.
-4. Definir persistência real dos pedidos e aprovações.
-5. Ligar os dados simulados do Databricks por uma ponte segura e testar contra as regras.
-6. Configurar `GEMINI_API_KEY` como Secret e conectar a IA com saída estruturada validada pelas regras.
-7. Criar login próprio do Copiloto antes de usar qualquer dado privado real.
+1. Configurar `GEMINI_API_KEY` como Secret e testar mensagens livres contra as regras.
+2. Definir persistência real dos pedidos e aprovações.
+3. Ligar os dados simulados do Databricks por uma ponte segura e testar contra as regras.
+4. Criar login próprio do Copiloto antes de usar qualquer dado privado real.

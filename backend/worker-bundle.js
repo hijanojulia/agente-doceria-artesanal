@@ -89,13 +89,13 @@ function arredondarMoeda(valor) {
 }
 
 // ===== interpretacao.js =====
-// Interpretação determinística por regras.
+// Interpretação por Gemini com validação determinística.
 //
-// Nesta etapa não há chamada para IA externa. Quando o Gemini entrar, ele
-// será acessado somente pelo backend, com a chave guardada como Secret na
-// Cloudflare (env.GEMINI_API_KEY). A IA deverá devolver uma saída estruturada
-// e esta camada de regras continuará validando produto, sabores, quantidade,
-// preço, total, alergia e status antes de qualquer pedido ser aceito.
+// O Gemini é acessado somente pelo backend, com a chave guardada como Secret
+// na Cloudflare (env.GEMINI_API_KEY). Ele sugere uma saída estruturada, mas
+// esta camada continua validando produto, sabores, quantidade, preço, total,
+// alergia e status antes de qualquer pedido ser aceito. Se a IA falhar ou
+// devolver algo inválido, as regras locais assumem como reserva.
 
 const NUMEROS_POR_EXTENSO = new Map([
   ["um", 1],
@@ -416,11 +416,155 @@ function interpretarMensagemRegras(mensagem) {
   };
 }
 
-// Ponto único de entrada da interpretação. Hoje ele usa só regras.
-// Na próxima etapa, o Gemini poderá sugerir a interpretação estruturada,
-// mas a validação determinística acima continuará sendo a autoridade final.
-async function interpretarMensagem(mensagem, _env = {}) {
-  return interpretarMensagemRegras(mensagem);
+const MODELO_GEMINI_PADRAO = "gemini-2.5-flash-lite";
+
+function inteiroEntre(valor, minimo, maximo) {
+  return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
+}
+
+function validarSugestaoGemini(sugestao) {
+  if (!sugestao || typeof sugestao !== "object" || Array.isArray(sugestao)) return null;
+
+  if (sugestao.acao === "escalar_dona") {
+    return {
+      acao: "escalar_dona",
+      status: "aguardando_dona",
+      mensagem:
+        "Para alergia ou restrição alimentar, eu chamo a dona para responder com segurança. Não vou confirmar ingredientes nem montar o pedido sozinha.",
+    };
+  }
+
+  if (sugestao.acao === "perguntar" || sugestao.acao === "conversa") {
+    const pergunta = typeof sugestao.pergunta === "string" ? sugestao.pergunta.trim() : "";
+    const mensagem = typeof sugestao.mensagem === "string" ? sugestao.mensagem.trim() : "";
+    const texto = pergunta || mensagem;
+    if (!texto || texto.length > 500) return null;
+    return respostaPergunta(texto);
+  }
+
+  if (sugestao.acao !== "pedido" || !Array.isArray(sugestao.itens) || sugestao.itens.length === 0 || sugestao.itens.length > 20) {
+    return null;
+  }
+
+  const itens = [];
+  for (const item of sugestao.itens) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const produto = buscarProdutoAtivo(item.produto_id);
+    if (!produto || !inteiroEntre(item.quantidade, 1, 100)) return null;
+
+    const qtdIntenso = item.qtd_intenso ?? 0;
+    const qtdCastanhas = item.qtd_castanhas ?? 0;
+    if (!inteiroEntre(qtdIntenso, 0, 400) || !inteiroEntre(qtdCastanhas, 0, 400)) return null;
+
+    let sabores = null;
+    if (produto.produto_id === "KIT_4_BROWNIES") {
+      if (qtdIntenso + qtdCastanhas !== 4 * item.quantidade) {
+        return respostaPergunta(
+          "No Kit 4 você escolhe os sabores. Quer 2 Intenso + 2 Castanhas, 3 Intenso + 1 Castanhas, 1 Intenso + 3 Castanhas, 4 Intenso ou 4 Castanhas?",
+          [{ produto_id: "KIT_4_BROWNIES", nome: "Kit 4 brownies", quantidade: item.quantidade }],
+        );
+      }
+      sabores = { qtd_intenso: qtdIntenso, qtd_castanhas: qtdCastanhas };
+    } else if (produto.produto_id === "KIT_CAFE") {
+      if (qtdIntenso + qtdCastanhas !== item.quantidade) {
+        return respostaPergunta(
+          "No Kit café você também escolhe o sabor do brownie. Prefere Intenso ou com Castanhas?",
+          [{ produto_id: "KIT_CAFE", nome: "Kit café", quantidade: item.quantidade }],
+        );
+      }
+      sabores = { qtd_intenso: qtdIntenso, qtd_castanhas: qtdCastanhas };
+    } else if (qtdIntenso !== 0 || qtdCastanhas !== 0) {
+      return null;
+    }
+
+    itens.push(montarItemPrecificado(produto.produto_id, item.quantidade, sabores));
+  }
+
+  const total = arredondarMoeda(itens.reduce((soma, item) => soma + item.subtotal, 0));
+  return {
+    acao: "pedido_montado",
+    status: "aguardando_aprovacao",
+    itens,
+    total,
+    mensagem:
+      "Montei o pedido pelo cardápio. Ele fica aguardando a aprovação da dona antes de qualquer confirmação.",
+  };
+}
+
+async function interpretarComGemini(mensagem, env) {
+  const catalogo = listarCatalogoPublico().map(({ produto_id, nome, descricao }) => ({ produto_id, nome, descricao }));
+  const modelo = env.GEMINI_MODEL || MODELO_GEMINI_PADRAO;
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), 12000);
+
+  try {
+    const resposta = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
+      {
+        method: "POST",
+        signal: controlador.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: [
+                "Você interpreta mensagens de clientes de uma doceria artesanal por encomenda.",
+                "Responda somente JSON válido, sem markdown.",
+                "Use somente produtos do catálogo fornecido.",
+                "Nunca invente preço, total, estoque, prazo, taxa de entrega, forma de pagamento ou confirmação de pedido.",
+                "Todo pedido fica aguardando aprovação da dona.",
+                "Kit 4 exige divisão de sabores somando 4 por kit. Kit café exige o sabor do brownie.",
+                "Se faltar sabor, quantidade ou produto, use acao perguntar.",
+                "Alergia, restrição alimentar, intolerância, glúten, lactose ou diabetes: use acao escalar_dona.",
+                "Entenda linguagem informal. Exemplo: 'aquele kit com quatro, só um com castanha' significa Kit 4 com 3 Intenso e 1 Castanhas.",
+                "Formato: {\"acao\":\"pedido|perguntar|escalar_dona|conversa\",\"itens\":[{\"produto_id\":\"...\",\"quantidade\":1,\"qtd_intenso\":0,\"qtd_castanhas\":0}],\"pergunta\":\"...\",\"mensagem\":\"...\"}",
+                `Catálogo público: ${JSON.stringify(catalogo)}`,
+              ].join("\n"),
+            }],
+          },
+          contents: [{ role: "user", parts: [{ text: mensagem }] }],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 500,
+            responseMimeType: "application/json",
+          },
+        }),
+      },
+    );
+
+    if (!resposta.ok) return null;
+    const dados = await resposta.json();
+    const texto = dados?.candidates?.[0]?.content?.parts?.map((parte) => parte.text || "").join("").trim();
+    if (!texto) return null;
+    return validarSugestaoGemini(JSON.parse(texto));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+// Ponto único de entrada da interpretação. Alergia é barrada pelas regras
+// antes da IA. Com GEMINI_API_KEY configurada, o Gemini interpreta a
+// linguagem e a validação determinística decide. Sem chave ou em falha,
+// as regras locais continuam funcionando.
+async function interpretarMensagem(mensagem, env = {}) {
+  const texto = normalizarTexto(mensagem);
+  if (TERMOS_ESCALAR_DONA.some((termo) => texto.includes(termo))) {
+    return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras" };
+  }
+
+  if (env.GEMINI_API_KEY) {
+    const sugestao = await interpretarComGemini(mensagem, env);
+    if (sugestao) {
+      return { ...sugestao, ia_utilizada: true, origem_interpretacao: "gemini" };
+    }
+  }
+
+  return { ...interpretarMensagemRegras(mensagem), ia_utilizada: false, origem_interpretacao: "regras" };
 }
 
 // ===== pedidos.js =====
@@ -618,7 +762,7 @@ function validarPedidoEstruturado(corpo) {
 // - o navegador nunca recebe chave de IA, token da dona ou dado privado;
 // - cliente vê somente catálogo público e regras de atendimento;
 // - Copiloto exige Authorization Bearer comparado a env.OWNER_TOKEN;
-// - Gemini entrará depois por Secret, nunca por código ou repositório;
+// - Gemini entra por Secret, nunca por código ou repositório;
 // - persistência real e ligação com Databricks entram nas próximas etapas.
 
 const VERSAO = "0.1.0";
@@ -779,8 +923,9 @@ async function handleRequest(request, env = {}) {
         servico: "agente-doceria-api",
         versao: VERSAO,
         modo: "simulado",
-        ia_conectada: false,
+        ia_conectada: Boolean(env.GEMINI_API_KEY),
         persistencia_real: false,
+        modelo_ia: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || "gemini-2.5-flash-lite") : null,
       });
     }
 
